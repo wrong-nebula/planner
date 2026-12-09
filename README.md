@@ -79,3 +79,19 @@ Live `gemini-2.5-flash` evaluation across 4 five-turn workflows (`20` turns / `1
 | `layer1_fast` *(no JIT)* | `1/4` | `5/20` | `4/16` | `99` | `8` | `78` | `997,463` | `43.28 s` |
 | `eager_all_skills` *(all 7 `SKILL.md` static)* | `1/4` | `5/20` | `5/16` | `73` | `2` | `43` | `2,071,239` | `49.46 s` |
 | **`unified_jit` (`plugin/hooks/rules.yaml` v1.2)** | **`4/4`** | **`20/20`** | **`16/16`** | **`41`** | **`0`** | **`1`** | **`217,083`** | **`12.96 s`** |
+
+### 216-Turn Cross-Model Mixed Coding + Zero-Keyword Benchmark (`bench/ax_natural_mixed_results.jsonl`)
+
+Evaluates 4 six-turn mixed sessions (`24` turns/arm: `16` zero-engine-name natural-language 3D turns interleaved with `8` adversarial coding negative-control traps such as `CSS cascade`, `SQLAlchemy ORM uvx`, `B-tree profile step`, and `React <svg> PNG`) under a neutral general-purpose coding system prompt:
+
+| Model | Arm | Tasks Passed | Turn Compliance | Cache / Control | JIT FP | LLM Calls | MCP Errors | Total Tokens | Median 6-Turn Wall |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `gemini-2.5-flash` | `layer1_fast` | `0/4` | `9/24` | `8/20` | `0/8` | `101` | `48` | `833,933` | `34.52 s` |
+| `gemini-2.5-flash` | `eager_all_skills` | `0/4` | `11/24` | `10/20` | `0/8` | `96` | `44` | `2,599,587` | `48.95 s` |
+| `gemini-2.5-flash` | **`unified_jit` (v1.3)** | **`4/4`** | **`24/24`** | **`20/20`** | **`0/8`** | **`57`** | **`4`** | **`276,137`** | **`14.46 s`** |
+| `gemini-3-flash-preview` | `layer1_fast` | `0/4` | `11/24` | `8/20` | `0/8` | `84` | `25` | `635,793` | `95.77 s` |
+| `gemini-3-flash-preview` | `eager_all_skills` | `1/4` | `17/24` | `13/20` | `0/8` | `67` | `14` | `1,701,734` | `71.57 s` |
+| `gemini-3-flash-preview` | **`unified_jit` (v1.3)** | **`4/4`** | **`24/24`** | **`20/20`** | **`0/8`** | **`53`** | **`5`** | **`249,008`** | **`33.69 s`** |
+| `gemini-2.5-flash-lite` | `layer1_fast` | `0/4` | `8/24` | `8/20` | `0/8` | `50` | `27` | `93,929` | `10.97 s` |
+| `gemini-2.5-flash-lite` | `eager_all_skills` | `0/4` | `8/24` | `8/20` | `0/8` | `45` | `13` | `994,735` | `16.96 s` |
+| `gemini-2.5-flash-lite` | **`unified_jit` (v1.3)** | **`2/4`** | **`17/24`** | **`14/20`** | **`0/8`** | **`48`** | **`7`** | **`148,477`** | **`11.36 s`** |

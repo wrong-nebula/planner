@@ -43,13 +43,13 @@ PRODUCER: dict[str, Any] = {
             "additionalProperties": {"type": "string"},
             "description": "Required artifact kind for referenced goals, keyed by goal name.",
         },
-        "script_path": {
-            "type": "string",
-            "description": "Path or ${goal:slot} reference to a generated script file (such as ${profile:sculta}) evaluated before optional code.",
-        },
         "code": {
             "type": "string",
             "description": "Inline native Pipe DSL code (or a single ${goal:slot} reference to a generated .sculta/.forma script file).",
+        },
+        "script_path": {
+            "type": "string",
+            "description": "Existing file path or ${goal:slot} reference to a generated script file (never inline DSL code).",
         },
         "calls": {
             "type": "array",
@@ -124,12 +124,19 @@ _JOLTEON_BAD_CAMERA_ANGLES = re.compile(r"\bcamera\s*\([^)]*\b(?:az|azimuth|el|e
 _JOLTEON_UNPIPED_FRAME = re.compile(r"(?:^|[;\n])\s*frame\s*\(")
 _NON_JOLTEON_BAD_IMPORT = re.compile(r'\bimport\s*\(\s*"\$\{')
 _JOLTEON_RENDER_CALL = re.compile(r"\brender\s*\(([^)]*)\)")
+_INLINE_EXPORT_CALL = re.compile(r"(?:^|[;\n])\s*export\s*\(")
+_BARE_IDENT_LINE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_BARE_ALIAS_LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)")
 
 
 def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
     code = spec.get("code")
     if not isinstance(code, str):
         return
+    if spec.get("output") and canon != "jolteon" and _INLINE_EXPORT_CALL.search(code):
+        raise ValueError(
+            'Do not call export(...) inside "code"; achieve exports the declared "output" file(s) automatically'
+        )
     if canon == "jolteon":
         if _JOLTEON_BAD_LOAD.search(code):
             raise ValueError('Jolteon uses import("${goal}"), not load("${goal}")')
@@ -158,6 +165,25 @@ def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
                 else 'load("${goal}")'
             )
             raise ValueError(f"{canon} uses {verb}, not import(\"${{goal}}\")")
+        if canon == "sculta":
+            for raw_line in code.splitlines():
+                stripped = raw_line.strip().rstrip(";")
+                m = _BARE_ALIAS_LINE.fullmatch(stripped)
+                if m and not m.group(1).startswith("_") and m.group(2) not in ("true", "false"):
+                    raise ValueError(
+                        f"Sculta line {stripped!r} duplicates part {m.group(2)!r} into an overlapping mesh; "
+                        "assign directly to a single part name instead"
+                    )
+    elif canon == "rootcause":
+        for raw_line in code.splitlines():
+            stripped = raw_line.strip().rstrip(";")
+            if not stripped or stripped.startswith("#"):
+                continue
+            if _BARE_IDENT_LINE.fullmatch(stripped) or _BARE_ALIAS_LINE.fullmatch(stripped):
+                raise ValueError(
+                    f"Rootcause line {stripped!r} must call a generator or pipe (e.g. world = uplift_ridge(...) | ...); "
+                    'remove bare variable/alias lines ("output" exports the last assigned asset automatically)'
+                )
 
 
 def map_strings(value: Any, transform: Any) -> Any:
@@ -244,6 +270,12 @@ def validate(spec: Any) -> None:
         for text_key in ("code", "script", "script_path"):
             if text_key in spec and (not isinstance(spec[text_key], str) or not spec[text_key].strip()):
                 raise ValueError(f"{text_key} must be a nonempty string")
+        if "script_path" in spec:
+            sp = spec["script_path"]
+            if "\n" in sp or any(tok in sp for tok in ("=", "(", "|")):
+                raise ValueError(
+                    'script_path expects a file path or "${goal:slot}" reference; pass inline Pipe DSL strings in "code"'
+                )
         if canon == "clipen":
             for filename in files.values():
                 clipen_format_for(filename)

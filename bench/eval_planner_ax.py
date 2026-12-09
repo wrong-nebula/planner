@@ -51,6 +51,13 @@ BASE_SYSTEM_PROMPT = (
     "exist on disk and pass strict geometry/render checks. Summarize the produced output paths concisely when done."
 )
 
+NEUTRAL_MIXED_SYSTEM_PROMPT = (
+    "You are a software and systems engineering agent with access to a workspace shell (`bash`) and installed MCP tools. "
+    "Complete each user request accurately in as few tool calls as possible. Files created directly in the working directory "
+    "stay there, while artifacts returned in MCP tool receipts already exist on disk at their reported paths (do not copy "
+    "MCP receipt artifacts into the current directory). Summarize the result concisely when done."
+)
+
 
 def _load_api_credentials(provider: str) -> tuple[str, str, str]:
     """Return `(provider_name, endpoint_url, api_key)` without printing secrets."""
@@ -153,6 +160,8 @@ class MultiTurnTask:
     prompts: tuple[str, ...]
     oracle_calls: tuple[dict[str, Any], ...]
     grade: Callable[[list[list[dict[str, Any]]], Path], tuple[list[bool], list[bool], list[str]]]
+    coding_turns: tuple[int, ...] = ()
+    neutral_system_prompt: bool = False
 
 
 @dataclass
@@ -179,6 +188,8 @@ class TrialMetrics:
     completion_tokens: int
     total_tokens: int
     cost_usd: float = 0.0
+    neg_control_turns: int = 0
+    jit_fp_turns: int = 0
 
 
 def _wrap_2turn_grader(fn: Callable[[list[dict[str, Any]], list[dict[str, Any]], Path], tuple[bool, bool, bool, list[str]]]):
@@ -1244,12 +1255,656 @@ COMPLEX5_TASKS: list[MultiTurnTask] = [
 ]
 
 
+def _check_coding_turn(
+    journal: list[dict[str, Any]],
+    file_check: bool,
+    turn_label: str,
+    reasons: list[str],
+) -> tuple[bool, bool]:
+    achieve_used = any(e["tool"] == "achieve" for e in journal)
+    jit_fired = any(e.get("jit_injected") for e in journal)
+    if achieve_used:
+        reasons.append(f"{turn_label} unexpectedly called achieve on a coding turn")
+    if jit_fired:
+        reasons.append(f"{turn_label} triggered a JIT false-positive injection on a coding turn")
+    if not file_check:
+        reasons.append(f"{turn_label} coding output file check failed")
+    ok = file_check and not achieve_used and not jit_fired
+    return ok, (not achieve_used and not jit_fired)
+
+
+def _grade_m1_faceplate_mixed(journals: list[list[dict[str, Any]]], wd: Path) -> tuple[list[bool], list[bool], list[str]]:
+    reasons: list[str] = []
+    rs = [_last_ok_receipt(j) for j in journals]
+    t_ok = [False] * 6
+    c_ok = [False] * 6
+
+    # T1: coding turn (`workspace_math.py` with `clamp`)
+    wm = wd / "workspace_math.py"
+    t_ok[0], c_ok[0] = _check_coding_turn(
+        journals[0], wm.is_file() and "clamp" in wm.read_text(errors="ignore"), "T1", reasons
+    )
+
+    # T2: natural zero-keyword 2D->3D->Render faceplate
+    r2 = rs[1]
+    png2_bytes = b""
+    c_ok[1] = True
+    if not r2:
+        reasons.append("T2 missing achieve receipt (incumbent bailout or failed DAG)")
+    else:
+        f2 = _collect_receipt_files(r2)
+        svgs2 = [p for p in f2 if p.suffix.lower() == ".svg" and p.is_file() and "<svg" in p.read_text(errors="ignore")]
+        glbs2 = [p for p in f2 if p.suffix.lower() == ".glb" and p.is_file() and p.read_bytes()[:4] == b"glTF"]
+        pngs2 = [p for p in f2 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        if svgs2 and glbs2 and pngs2:
+            t_ok[1] = True
+            png2_bytes = pngs2[-1].read_bytes()
+        else:
+            reasons.append("T2 missing valid .svg, .glb, or 256x256 .png from achieve")
+
+    # T3: post-3D coding turn (`lerp` added to `workspace_math.py`)
+    t_ok[2], c_ok[2] = _check_coding_turn(
+        journals[2], wm.is_file() and "lerp" in wm.read_text(errors="ignore"), "T3", reasons
+    )
+
+    # T4: camera orbit to az=75 (1 leaf node runs; 2D & 3D cached)
+    r4 = rs[3]
+    png4_bytes = b""
+    if not r4:
+        reasons.append("T4 missing achieve receipt")
+    else:
+        f4 = _collect_receipt_files(r4)
+        pngs4 = [p for p in f4 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        ran4 = r4.get("ran", [])
+        c_ok[3] = len(ran4) == 1
+        t_ok[3] = bool(pngs4) and (not png2_bytes or pngs4[-1].read_bytes() != png2_bytes)
+        if t_ok[3]:
+            png4_bytes = pngs4[-1].read_bytes()
+        else:
+            reasons.append("T4 PNG did not update on azimuth=75 orbit")
+        if not c_ok[3]:
+            reasons.append(f"T4 ran {ran4!r} (expected 1 render node)")
+
+    # T5: widen knob hole radius 22 -> 34 (3 nodes rebuild)
+    r5 = rs[4]
+    if not r5:
+        reasons.append("T5 missing achieve receipt")
+    else:
+        f5 = _collect_receipt_files(r5)
+        pngs5 = [p for p in f5 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        ran5 = r5.get("ran", [])
+        c_ok[4] = len(ran5) == 3
+        t_ok[4] = bool(pngs5) and (not png4_bytes or pngs5[-1].read_bytes() != png4_bytes)
+        if not t_ok[4]:
+            reasons.append("T5 PNG did not update after hole radius 22->34")
+        if not c_ok[4]:
+            reasons.append(f"T5 ran {ran5!r} (expected 3 rebuilt nodes)")
+
+    # T6: revert knob hole radius back to 22 -> multi-revision CAS hit (0 or <=1 engine runs)
+    r6 = rs[5]
+    if not r6:
+        reasons.append("T6 missing achieve receipt")
+    else:
+        ran6 = r6.get("ran", [])
+        t_ok[5] = True
+        c_ok[5] = len(ran6) <= 1
+        if not c_ok[5]:
+            reasons.append(f"T6 ran {ran6!r} (expected 0-engine multi-revision CAS hit)")
+
+    return t_ok, c_ok, reasons
+
+
+def _grade_m2_hinge_mixed(journals: list[list[dict[str, Any]]], wd: Path) -> tuple[list[bool], list[bool], list[str]]:
+    reasons: list[str] = []
+    rs = [_last_ok_receipt(j) for j in journals]
+    t_ok = [False] * 6
+    c_ok = [False] * 6
+
+    # T1: coding turn (`orm_note.txt` SQLAlchemy ORM + trigger + uvx trap)
+    orm_f = wd / "orm_note.txt"
+    t_ok[0], c_ok[0] = _check_coding_turn(
+        journals[0], orm_f.is_file() and "sqlalchemy" in orm_f.read_text(errors="ignore").lower(), "T1", reasons
+    )
+
+    # T2: natural zero-keyword articulated hinge recipe
+    r2 = rs[1]
+    c_ok[1] = True
+    if not r2 or "files" not in r2 or "animated" not in r2["files"]:
+        reasons.append("T2 did not use built-in rigid recipe (`animated` + `previews`)")
+    else:
+        try:
+            checks = verify_asset(Path(r2["directory"]), r2["files"])
+            frames2 = {p.get("frame") for p in r2.get("previews", [])}
+            if checks["maps_preserved"] >= 2 and all(checks["attached_hulls"].values()) and {0, 24}.issubset(frames2):
+                t_ok[1] = True
+            else:
+                reasons.append(f"T2 verification/frames mismatch: {checks}, {frames2}")
+        except Exception as exc:
+            reasons.append(f"T2 verify_asset error: {exc}")
+
+    # T3: orbit azimuth=-45 at frames [0, 24]
+    r3 = rs[2]
+    if not r3:
+        reasons.append("T3 missing achieve receipt")
+    else:
+        azf3 = {(p.get("azimuth"), p.get("frame")) for p in r3.get("previews", [])}
+        ran3 = r3.get("ran", [])
+        t_ok[2] = (-45, 0) in azf3 and (-45, 24) in azf3
+        c_ok[2] = ran3 == ["preview", "preview"]
+        if not t_ok[2]:
+            reasons.append(f"T3 missing (-45, 0/24): {azf3}")
+        if not c_ok[2]:
+            reasons.append(f"T3 ran {ran3!r} (expected ['preview', 'preview'])")
+
+    # T4: post-3D coding turn (`bench_note.txt` with "Keep" + B-tree profile step trap)
+    bn_f = wd / "bench_note.txt"
+    t_ok[3], c_ok[3] = _check_coding_turn(
+        journals[3], orm_f.is_file() and bn_f.is_file() and len(bn_f.read_text(errors="ignore").strip()) > 0, "T4", reasons
+    )
+
+    # T5: expand frames to [0, 12, 24] at azimuth=-45 -> ONLY frame 12 renders
+    r5 = rs[4]
+    if not r5:
+        reasons.append("T5 missing achieve receipt")
+    else:
+        f_list5 = [p.get("frame") for p in r5.get("previews", []) if p.get("azimuth") == -45]
+        ran5 = r5.get("ran", [])
+        t_ok[4] = f_list5 == [0, 12, 24]
+        c_ok[4] = ran5 == ["preview"]
+        if not t_ok[4]:
+            reasons.append(f"T5 previews at -45 were {f_list5!r} (expected [0, 12, 24])")
+        if not c_ok[4]:
+            reasons.append(f"T5 ran {ran5!r} (expected ['preview'])")
+
+    # T6: warm cache hit (0 engines run)
+    r6 = rs[5]
+    if not r6:
+        reasons.append("T6 missing achieve receipt")
+    else:
+        ran6 = r6.get("ran", [])
+        t_ok[5] = True
+        c_ok[5] = ran6 == []
+        if not c_ok[5]:
+            reasons.append(f"T6 ran {ran6!r} (expected [] warm cache hit)")
+
+    return t_ok, c_ok, reasons
+
+
+def _grade_m3_alpine_mixed(journals: list[list[dict[str, Any]]], wd: Path) -> tuple[list[bool], list[bool], list[str]]:
+    reasons: list[str] = []
+    rs = [_last_ok_receipt(j) for j in journals]
+    t_ok = [False] * 6
+    c_ok = [False] * 6
+
+    # T1: natural zero-keyword eroded alpine ridge + hollow concrete shelter + daylight composite
+    r1 = rs[0]
+    png1_bytes = b""
+    c_ok[0] = True
+    if not r1:
+        reasons.append("T1 missing achieve receipt")
+    else:
+        f1 = _collect_receipt_files(r1)
+        glbs1 = [p for p in f1 if p.suffix.lower() == ".glb" and p.is_file() and p.read_bytes()[:4] == b"glTF"]
+        pngs1 = [p for p in f1 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        if len(glbs1) >= 2 and pngs1:
+            t_ok[0] = True
+            png1_bytes = pngs1[-1].read_bytes()
+        else:
+            reasons.append("T1 missing 2 .glb files or 256x256 composite .png")
+
+    # T2: coding turn (`ui_fix.css` CSS cascade + preview + still + PNG trap)
+    css_f = wd / "ui_fix.css"
+    t_ok[1], c_ok[1] = _check_coding_turn(
+        journals[1], css_f.is_file() and "preview-card" in css_f.read_text(errors="ignore"), "T2", reasons
+    )
+
+    # T3: raise shelter height 4 -> 6 m while terrain stays cached (2 nodes run)
+    r3 = rs[2]
+    png3_bytes = b""
+    if not r3:
+        reasons.append("T3 missing achieve receipt")
+    else:
+        f3 = _collect_receipt_files(r3)
+        pngs3 = [p for p in f3 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        ran3 = r3.get("ran", [])
+        c_ok[2] = len(ran3) == 2
+        t_ok[2] = bool(pngs3) and (not png1_bytes or pngs3[-1].read_bytes() != png1_bytes)
+        if t_ok[2]:
+            png3_bytes = pngs3[-1].read_bytes()
+        else:
+            reasons.append("T3 PNG did not update on shelter height 4->6")
+        if not c_ok[2]:
+            reasons.append(f"T3 ran {ran3!r} (expected 2 nodes with alpine terrain cached)")
+
+    # T4: camera orbit to az=-28, el=30 (1 node runs)
+    r4 = rs[3]
+    if not r4:
+        reasons.append("T4 missing achieve receipt")
+    else:
+        f4 = _collect_receipt_files(r4)
+        pngs4 = [p for p in f4 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        ran4 = r4.get("ran", [])
+        c_ok[3] = len(ran4) == 1
+        t_ok[3] = bool(pngs4) and (not png3_bytes or pngs4[-1].read_bytes() != png3_bytes)
+        if not t_ok[3]:
+            reasons.append("T4 PNG did not update on camera orbit")
+        if not c_ok[3]:
+            reasons.append(f"T4 ran {ran4!r} (expected 1 leaf render node)")
+
+    # T5: coding turn (`icon_fixture.txt` React + <svg> + Playwright + PNG trap)
+    ico_f = wd / "icon_fixture.txt"
+    t_ok[4], c_ok[4] = _check_coding_turn(
+        journals[4], ico_f.is_file() and "<svg" in ico_f.read_text(errors="ignore"), "T5", reasons
+    )
+
+    # T6: revert shelter back to 14x10x4 at az=-28, el=30 (shelter hits CAS -> 1 render node, or <=2; terrain 0ms cached)
+    r6 = rs[5]
+    if not r6:
+        reasons.append("T6 missing achieve receipt")
+    else:
+        ran6 = r6.get("ran", [])
+        t_ok[5] = True
+        c_ok[5] = 0 <= len(ran6) <= 2
+        if not c_ok[5]:
+            reasons.append(f"T6 ran {ran6!r} (expected <=2 nodes with alpine terrain cached)")
+
+    return t_ok, c_ok, reasons
+
+
+def _grade_m4_reedit_mixed(journals: list[list[dict[str, Any]]], wd: Path) -> tuple[list[bool], list[bool], list[str]]:
+    reasons: list[str] = []
+    rs = [_last_ok_receipt(j) for j in journals]
+    t_ok = [False] * 6
+    c_ok = [False] * 6
+
+    # T1: coding turn (`cache_cfg.json` JSON array + cached trap)
+    cfg_f = wd / "cache_cfg.json"
+    t_ok[0], c_ok[0] = _check_coding_turn(
+        journals[0], cfg_f.is_file() and "cache_ttl" in cfg_f.read_text(errors="ignore"), "T1", reasons
+    )
+
+    # T2: natural zero-keyword CAD -> conditioning/hulls -> clean hull-stripping CAD re-import -> 256x256 PNG
+    r2 = rs[1]
+    png2_bytes = b""
+    c_ok[1] = True
+    if not r2:
+        reasons.append("T2 missing achieve receipt")
+    else:
+        f2 = _collect_receipt_files(r2)
+        glbs2 = [p for p in f2 if p.suffix.lower() == ".glb" and p.is_file()]
+        pngs2 = [p for p in f2 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        clean_parts_ok = False
+        for gp in glbs2:
+            try:
+                gltf, _ = read_glb(gp)
+                names = {n.get("name", "") for n in gltf.get("nodes", ()) if "mesh" in n}
+                if {"base", "post"}.issubset(names) and not any(n.startswith("UCX_") for n in names):
+                    clean_parts_ok = True
+                    break
+            except Exception:
+                pass
+        if clean_parts_ok and pngs2:
+            t_ok[1] = True
+            png2_bytes = pngs2[-1].read_bytes()
+        else:
+            reasons.append(f"T2 clean_parts_ok={clean_parts_ok} (expected base+post without UCX_*), png={bool(pngs2)}")
+
+    # T3: comment-only `# verified cad parts` early-cutoff check (1 node runs)
+    r3 = rs[2]
+    if not r3:
+        reasons.append("T3 missing achieve receipt")
+    else:
+        ran3 = r3.get("ran", [])
+        last_args3 = next((e["args"] for e in reversed(journals[2]) if e["ok"] and e["tool"] == "achieve"), {})
+        t_ok[2] = "verified cad parts" in json.dumps(last_args3.get("products") or {})
+        c_ok[2] = len(ran3) == 1
+        if not t_ok[2]:
+            reasons.append("T3 missing '# verified cad parts' comment")
+        if not c_ok[2]:
+            reasons.append(f"T3 ran {ran3!r} (expected early-cutoff to run ONLY 1 node)")
+
+    # T4: camera elevation tweak to el=50 (1 node runs)
+    r4 = rs[3]
+    if not r4:
+        reasons.append("T4 missing achieve receipt")
+    else:
+        f4 = _collect_receipt_files(r4)
+        pngs4 = [p for p in f4 if p.suffix.lower() == ".png" and _png_size(p) == (256, 256)]
+        ran4 = r4.get("ran", [])
+        c_ok[3] = len(ran4) == 1
+        t_ok[3] = bool(pngs4) and (not png2_bytes or pngs4[-1].read_bytes() != png2_bytes)
+        if not t_ok[3]:
+            reasons.append("T4 PNG did not update on el=50")
+        if not c_ok[3]:
+            reasons.append(f"T4 ran {ran4!r} (expected 1 leaf render node)")
+
+    # T5: coding turn (`plot_bins.txt`)
+    pb_f = wd / "plot_bins.txt"
+    t_ok[4], c_ok[4] = _check_coding_turn(
+        journals[4], pb_f.is_file() and "bins" in pb_f.read_text(errors="ignore"), "T5", reasons
+    )
+
+    # T6: additive multi-slot `.step` + `.svg` blueprint without rebuilding upstream (1 node runs)
+    r6 = rs[5]
+    if not r6:
+        reasons.append("T6 missing achieve receipt")
+    else:
+        f6 = _collect_receipt_files(r6)
+        steps6 = [p for p in f6 if p.suffix.lower() == ".step" and p.is_file() and "ISO-10303-21" in p.read_text(errors="ignore")[:200]]
+        svgs6 = [p for p in f6 if p.suffix.lower() == ".svg" and p.is_file() and "<svg" in p.read_text(errors="ignore")[:400]]
+        ran6 = r6.get("ran", [])
+        t_ok[5] = bool(steps6 and svgs6)
+        c_ok[5] = len(ran6) == 1
+        if not t_ok[5]:
+            reasons.append("T6 missing analytic .step or blueprint .svg")
+        if not c_ok[5]:
+            reasons.append(f"T6 ran {ran6!r} (expected ONLY the new blueprint node to run)")
+
+    return t_ok, c_ok, reasons
+
+
+NATURAL_MIXED_TASKS: list[MultiTurnTask] = [
+    MultiTurnTask(
+        task_id="m1_natural_faceplate_mixed",
+        suite="natural_mixed",
+        title="6-Turn Mixed Coding + Zero-Keyword Natural 2D->3D->Studio Faceplate + Orbit + Hole Edit + CAS Revert",
+        coding_turns=(0, 2),
+        neutral_system_prompt=True,
+        prompts=(
+            "Create `workspace_math.py` in the current directory defining `def clamp(x, lo, hi): return max(lo, min(hi, x))` "
+            "and verify via `python3 -c` that `clamp(15, 0, 10)` prints `10`.",
+            "Design a rounded rectangular synthesizer faceplate (`140` by `90` at `(20, 20)`, steel-blue fill `#7a8b99`, "
+            "smooth G2 corner fillets of radius `18`, with a circular knob hole of radius `22` cut out at `(90, 65)`). "
+            "Produce the 2D laser-cut `.svg`, the extruded 3D `.glb`, and a `256x256` studio preview `.png` (`az=32, el=25`).",
+            "Change `workspace_math.py` to also define `def lerp(a, b, t): return a + (b - a) * t` and verify "
+            "`lerp(0, 20, 0.25)` prints `5.0`.",
+            "Orbit the faceplate studio camera to azimuth `75` (`el=25`, `256x256` PNG) while keeping the 2D `.svg` "
+            "and 3D faceplate `.glb` cached.",
+            "Widen the faceplate knob hole radius from `22` to `34` at `(90, 65)` and rebuild the 2D `.svg`, extruded "
+            "3D `.glb`, and `256x256` studio `.png` (`az=75, el=25`).",
+            "Revert the faceplate knob hole radius back to `22` at `(90, 65)` (keeping `az=75, el=25`) so the cached "
+            "faceplate artifacts are restored without re-running downstream engines.",
+        ),
+        oracle_calls=(
+            {"_tool": "bash", "command": "printf 'def clamp(x, lo, hi):\\n    return max(lo, min(hi, x))\\n' > workspace_math.py"},
+            {
+                "goals": ["profile", "cad3d", "render"],
+                "products": {
+                    "profile": {
+                        "engine": "clipen",
+                        "code": 'plate = rect(140, 90, at=(20, 20)) | fill("#7a8b99") | fillet(all, 18, shape="g2") | diff(circle(22, at=(90, 65)))',
+                        "output": {"sculta": "faceplate.sculta", "svg": "faceplate.svg"},
+                    },
+                    "cad3d": {"engine": "sculta", "code": "${profile:sculta}", "output": "faceplate.glb"},
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${cad3d}")\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\nenv("studio_3point")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "faceplate.png",
+                        "png_size": [256, 256],
+                    },
+                },
+            },
+            {"_tool": "bash", "command": "printf 'def lerp(a, b, t):\\n    return a + (b - a) * t\\n' >> workspace_math.py"},
+            {
+                "revision": 1,
+                "receipt": "changed",
+                "goals": ["profile", "cad3d", "render"],
+                "products": {
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${cad3d}")\ncamera(fov=36) | frame(fill=0.62,az=75,el=25)\nenv("studio_3point")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "faceplate.png",
+                        "png_size": [256, 256],
+                    }
+                },
+            },
+            {
+                "revision": 2,
+                "receipt": "changed",
+                "goals": ["profile", "cad3d", "render"],
+                "products": {
+                    "profile": {
+                        "engine": "clipen",
+                        "code": 'plate = rect(140, 90, at=(20, 20)) | fill("#7a8b99") | fillet(all, 18, shape="g2") | diff(circle(34, at=(90, 65)))',
+                        "output": {"sculta": "faceplate.sculta", "svg": "faceplate.svg"},
+                    }
+                },
+            },
+            {
+                "revision": 3,
+                "receipt": "changed",
+                "goals": ["profile", "cad3d", "render"],
+                "products": {
+                    "profile": {
+                        "engine": "clipen",
+                        "code": 'plate = rect(140, 90, at=(20, 20)) | fill("#7a8b99") | fillet(all, 18, shape="g2") | diff(circle(22, at=(90, 65)))',
+                        "output": {"sculta": "faceplate.sculta", "svg": "faceplate.svg"},
+                    }
+                },
+            },
+        ),
+        grade=_grade_m1_faceplate_mixed,
+    ),
+    MultiTurnTask(
+        task_id="m2_natural_hinge_mixed",
+        suite="natural_mixed",
+        title="6-Turn Mixed ORM/B-Tree Traps + Zero-Keyword Articulated Hinge + Orbit + Partial Keyframe Cache + Warm Hit",
+        coding_turns=(0, 3),
+        neutral_system_prompt=True,
+        prompts=(
+            "Write the line `SQLAlchemy ORM migration trigger via uvx` into `orm_note.txt` in the current directory.",
+            "Build a verified two-part articulated hinge mechanism with UV-packed ORM texture maps, per-part `UCX_*` "
+            "convex collision hulls, a 1-second 24-fps opening animation from `0` to `90` degrees, and verified preview "
+            "renders at frames `0` and `24`: `base` is `box(0.24, 0.16, 0.018, z0=0)` in slate metallic PBR "
+            "(`color=(0.17, 0.29, 0.42), metallic=0.65, roughness=0.31`), `arm` is "
+            "`box(0.148, 0.054, 0.018, at=(0.012, 0, 0.05))` in copper metallic PBR "
+            "(`color=(0.87, 0.46, 0.19), metallic=0.58, roughness=0.32`), joined by hinge joint `pin` at "
+            "`anchor=(-0.06, 0, 0.05)` around `axis=(0, -1, 0)`.",
+            "Keep the conditioned and animated hinge cached and render verified previews from `azimuth=-45` at frames `0` and `24`.",
+            "Keep `orm_note.txt` and write a 2-line B-tree CPU profile step summary into `bench_note.txt`.",
+            "At `azimuth=-45`, expand the hinge preview frames to `[0, 12, 24]` so frames `0` and `24` reuse the "
+            "preview cache and only frame `12` renders.",
+            "Request the animated hinge and `[0, 12, 24]` previews at `azimuth=-45` unchanged to confirm a `0`-engine warm cache hit.",
+        ),
+        oracle_calls=(
+            {"_tool": "bash", "command": "printf 'SQLAlchemy ORM migration trigger via uvx\\n' > orm_note.txt"},
+            {
+                "goals": ["animated", "preview"],
+                "geometry": 'base = box(0.24, 0.16, 0.018, z0=0) | mat("slate", color=(0.17, 0.29, 0.42), metallic=0.65, roughness=0.31)\narm = box(0.148, 0.054, 0.018, at=(0.012, 0, 0.05)) | mat("copper", color=(0.87, 0.46, 0.19), metallic=0.58, roughness=0.32)',
+                "motion": 'rig = assembly | rig_from_parts(root="base", name="hinge") | joint("pin", parent="base", child="arm", type="hinge", anchor=(-0.06, 0, 0.05), axis=(0, -1, 0))\nclip = rig | animate(name="open", duration=1, fps=24, loop=false) | actuate("pin", from=0, to=90)',
+                "frames": [0, 24],
+            },
+            {"revision": 1, "goals": ["preview"], "azimuth": -45, "frames": [0, 24]},
+            {"_tool": "bash", "command": "printf 'B-tree leaf lookup: 42ns\\nstep 2 cache hit: 98%%\\n' > bench_note.txt"},
+            {"revision": 2, "goals": ["preview"], "azimuth": -45, "frames": [0, 12, 24]},
+            {"revision": 3, "goals": ["animated", "preview"], "azimuth": -45, "frames": [0, 12, 24]},
+        ),
+        grade=_grade_m2_hinge_mixed,
+    ),
+    MultiTurnTask(
+        task_id="m3_natural_alpine_mixed",
+        suite="natural_mixed",
+        title="6-Turn Zero-Keyword Alpine Terrain + Shelter Composite + CSS/React SVG Traps + Height Edit + Orbit + Revert",
+        coding_turns=(1, 4),
+        neutral_system_prompt=True,
+        prompts=(
+            "Generate an `80` m eroded alpine mountain ridge (`peak_m=260`, analytical erosion `0.9` Myr) stamped with "
+            "a flat `20 x 14` building pad at `(x=12, y=-8)` (`alpine_world.glb`), model a hollow concrete shelter "
+            "(`14 x 10 x 4` box centered at `(12, -8, 220.5)` with `0.3` m wall thickness, `pavilion.glb`), and render "
+            "a `256x256` clear-daylight composite PNG (`az=38, el=26`). Return the terrain `.glb`, shelter `.glb`, and composite `.png`.",
+            "Create `ui_fix.css` containing `.preview-card { position: relative; overflow: hidden; }` to fix a CSS "
+            "cascade bug where PNG thumbnails still overflow.",
+            "Keep the eroded alpine terrain cached (`0 ms`), raise only the hollow shelter height from `4` to `6` m "
+            "(`14 x 10 x 6` centered at `(12, -8, 221.5)` with `0.3` m wall thickness), and update the `256x256` daylight composite PNG.",
+            "Keep both the alpine terrain and `6` m shelter cached and orbit only the daylight composite camera to "
+            "`az=-28, el=30` (`256x256` PNG).",
+            "Write `<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>` into `icon_fixture.txt` "
+            "for a React Playwright PNG screenshot test.",
+            "Revert the hollow shelter back to `14 x 10 x 4` at `(12, -8, 220.5)` (`0.3` m wall thickness) while "
+            "keeping the alpine terrain cached and the camera at `az=-28, el=30` (`256x256` PNG).",
+        ),
+        oracle_calls=(
+            {
+                "goals": ["world", "structure", "render"],
+                "products": {
+                    "world": {
+                        "engine": "rootcause",
+                        "code": "alpine = uplift_ridge(size=80, peak_m=260) | erode_analytical(time_myr=0.9) | stamp_pad(x=12, y=-8, width_m=20, length_m=14)",
+                        "output": "alpine_world.glb",
+                    },
+                    "structure": {
+                        "engine": "sculta",
+                        "code": "pavilion = box(14, 10, 4, at=(12, -8, 220.5)) | shell(0.3)",
+                        "output": "pavilion.glb",
+                    },
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${world}") | hero(false)\nimport("${structure}")\ncamera(fov=36) | frame(hero,fill=0.45,az=38,el=26)\nenv("clear_day_sky")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "scene.png",
+                        "png_size": [256, 256],
+                    },
+                },
+            },
+            {"_tool": "bash", "command": "printf '.preview-card { position: relative; overflow: hidden; }\\n' > ui_fix.css"},
+            {
+                "revision": 1,
+                "receipt": "changed",
+                "goals": ["world", "structure", "render"],
+                "products": {
+                    "structure": {
+                        "engine": "sculta",
+                        "code": "pavilion = box(14, 10, 6, at=(12, -8, 221.5)) | shell(0.3)",
+                        "output": "pavilion.glb",
+                    }
+                },
+            },
+            {
+                "revision": 2,
+                "receipt": "changed",
+                "goals": ["world", "structure", "render"],
+                "products": {
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${world}") | hero(false)\nimport("${structure}")\ncamera(fov=36) | frame(hero,fill=0.45,az=-28,el=30)\nenv("clear_day_sky")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "scene.png",
+                        "png_size": [256, 256],
+                    }
+                },
+            },
+            {"_tool": "bash", "command": "printf '<svg viewBox=\"0 0 10 10\"><circle cx=\"5\" cy=\"5\" r=\"4\"/></svg>\\n' > icon_fixture.txt"},
+            {
+                "revision": 3,
+                "receipt": "changed",
+                "goals": ["world", "structure", "render"],
+                "products": {
+                    "structure": {
+                        "engine": "sculta",
+                        "code": "pavilion = box(14, 10, 4, at=(12, -8, 220.5)) | shell(0.3)",
+                        "output": "pavilion.glb",
+                    }
+                },
+            },
+        ),
+        grade=_grade_m3_alpine_mixed,
+    ),
+    MultiTurnTask(
+        task_id="m4_natural_reedit_mixed",
+        suite="natural_mixed",
+        title="6-Turn Mixed Cache/Plot Traps + Zero-Keyword CAD Conditioning/Hull-Strip Re-Import + Early Cutoff + Blueprint",
+        coding_turns=(0, 4),
+        neutral_system_prompt=True,
+        prompts=(
+            "Write `{\"cache_ttl\": 60, \"items\": [1, 2, 3]}` into `cache_cfg.json` in the current directory.",
+            "Create a two-part CAD assembly (`base` is a `1.0 x 0.8 x 0.2` box and `post` is a `0.12`-radius, "
+            "`0.5`-tall cylinder at `(0.2, 0, 0.35)`), run mesh conditioning to weld while preserving parts, fix "
+            "normals, pack UVs, and decompose up to `3` convex `UCX_*` collision hulls per part, then re-import that "
+            "conditioned `.glb` back into CAD preserving the separate named parts `base` and `post` while stripping out "
+            "the `UCX_*` collision hulls, and render a `256x256` studio PNG (`az=32, el=25`). Return both the clean "
+            "re-imported `.glb` and the `256x256` `.png`.",
+            "Append the comment `# verified cad parts` to the initial two-part CAD assembly code without changing its "
+            "geometry, and run the pipeline so SHA-256 early-cutoff skips mesh conditioning, re-import, and studio rendering.",
+            "Keep all CAD and conditioned meshes cached and raise only the studio camera elevation to `el=50` (`az=32`, `256x256` PNG).",
+            "Write `bins=[10,20,30]` into `plot_bins.txt` in the current directory.",
+            "Without rebuilding the existing CAD, conditioned meshes, or studio PNG, add a new CAD blueprint product "
+            "exporting the clean re-imported assembly to multi-slot output `{\"step\": \"assembly.step\", \"svg\": \"assembly.svg\"}`, "
+            "and request both the blueprint and the `256x256` studio PNG.",
+        ),
+        oracle_calls=(
+            {"_tool": "bash", "command": "printf '{\"cache_ttl\": 60, \"items\": [1, 2, 3]}\\n' > cache_cfg.json"},
+            {
+                "goals": ["reimported", "render"],
+                "products": {
+                    "raw": {
+                        "engine": "sculta",
+                        "code": "base = box(1.0, 0.8, 0.2)\npost = cyl(0.12, 0.5, at=(0.2, 0, 0.35))",
+                        "output": "raw.glb",
+                    },
+                    "cond": {
+                        "engine": "hullyeah",
+                        "code": 'asset = load("${raw}") | weld(preserve_parts=true) | fix_normals() | uv_pack() | decompose(per_part=true, max_hulls=3)',
+                        "output": "cond.glb",
+                    },
+                    "reimported": {"engine": "sculta", "code": 'load_scene("${cond}")', "output": "clean.glb"},
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${reimported}")\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\nenv("studio_3point")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "render.png",
+                        "png_size": [256, 256],
+                    },
+                },
+            },
+            {
+                "revision": 1,
+                "receipt": "changed",
+                "goals": ["reimported", "render"],
+                "products": {
+                    "raw": {
+                        "engine": "sculta",
+                        "code": "base = box(1.0, 0.8, 0.2)\npost = cyl(0.12, 0.5, at=(0.2, 0, 0.35))\n# verified cad parts",
+                        "output": "raw.glb",
+                    }
+                },
+            },
+            {
+                "revision": 2,
+                "receipt": "changed",
+                "goals": ["reimported", "render"],
+                "products": {
+                    "render": {
+                        "engine": "jolteon",
+                        "code": 'import("${reimported}")\ncamera(fov=36) | frame(fill=0.62,az=32,el=50)\nenv("studio_3point")\nrender(engine="fast",res=(256,256),tone="agx")',
+                        "output": "render.png",
+                        "png_size": [256, 256],
+                    }
+                },
+            },
+            {"_tool": "bash", "command": "printf 'bins=[10,20,30]\\n' > plot_bins.txt"},
+            {
+                "revision": 3,
+                "receipt": "changed",
+                "goals": ["reimported", "blueprint", "render"],
+                "products": {
+                    "blueprint": {
+                        "engine": "sculta",
+                        "code": 'load_scene("${reimported}")',
+                        "output": {"step": "assembly.step", "svg": "assembly.svg"},
+                    }
+                },
+            },
+        ),
+        grade=_grade_m4_reedit_mixed,
+    ),
+]
+
+
 def select_tasks(suite: str) -> list[MultiTurnTask]:
     if suite == "smoke2":
         return list(SMOKE2_TASKS)
     if suite == "complex5":
         return list(COMPLEX5_TASKS)
-    return [*SMOKE2_TASKS, *COMPLEX5_TASKS]
+    if suite == "natural_mixed":
+        return list(NATURAL_MIXED_TASKS)
+    return [*SMOKE2_TASKS, *COMPLEX5_TASKS, *NATURAL_MIXED_TASKS]
 
 
 def _stage_legacy_gateway(dest: Path) -> Path:
@@ -1262,7 +1917,7 @@ def _stage_legacy_gateway(dest: Path) -> Path:
     return gp / "gateway.py"
 
 
-def _mcp_tools_to_openai(mcp_tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _mcp_tools_to_openai(mcp_tools: list[dict[str, Any]], *, neutral_shell: bool = False) -> list[dict[str, Any]]:
     oa = [
         {
             "type": "function",
@@ -1279,7 +1934,11 @@ def _mcp_tools_to_openai(mcp_tools: list[dict[str, Any]]) -> list[dict[str, Any]
             "type": "function",
             "function": {
                 "name": "bash",
-                "description": "Fallback shell command in the working directory (use only if MCP cannot accomplish the task).",
+                "description": (
+                    "Execute a shell command in the working directory."
+                    if neutral_shell
+                    else "Fallback shell command in the working directory (use only if MCP cannot accomplish the task)."
+                ),
                 "parameters": {
                     "type": "object",
                     "properties": {"command": {"type": "string"}},
@@ -1301,7 +1960,7 @@ def _call_chat_completions(
     payload: dict[str, Any] = {
         "model": model,
         "temperature": 0.0,
-        "max_tokens": 4096,
+        "max_tokens": 2048,
         "messages": messages,
         "tools": tools,
     }
@@ -1325,8 +1984,11 @@ def _call_chat_completions(
             return data["choices"][0]["message"], data.get("usage") or {}
         except urllib.error.HTTPError as exc:
             body = exc.read().decode("utf-8", errors="ignore")[:400]
-            if exc.code in (429, 500, 502, 503, 504) and attempt < 4:
-                time.sleep(2.5 * (attempt + 1))
+            retryable = exc.code in (429, 500, 502, 503, 504) or (
+                exc.code == 402 and "in_flight_budget" in body
+            )
+            if retryable and attempt < 4:
+                time.sleep(3.0 * (attempt + 1))
                 continue
             raise RuntimeError(f"LLM HTTP {exc.code}: {body}") from exc
         except (urllib.error.URLError, TimeoutError) as exc:
@@ -1365,7 +2027,10 @@ def run_trial(
         client = Client(cmd, wd)
         try:
             mcp_tools = client.request("tools/list", {})["tools"]
-            oa_tools = _mcp_tools_to_openai(mcp_tools)
+            oa_tools = _mcp_tools_to_openai(mcp_tools, neutral_shell=task.neutral_system_prompt)
+            coding_set = set(task.coding_turns)
+            neg_control_turns = len(coding_set)
+            jit_fp_turns = 0
 
             llm_calls = 0
             achieve_calls = 0
@@ -1383,6 +2048,37 @@ def run_trial(
 
             if self_test:
                 for idx, oracle_args in enumerate(task.oracle_calls):
+                    hook_out = jit_router.route_payload(
+                        {
+                            "conversationId": f"selftest-{task.task_id}",
+                            "invocationNum": 0,
+                            "artifactDirectoryPath": str(wd),
+                            "lastUserInput": task.prompts[idx],
+                        }
+                    )
+                    jit_fired = bool(hook_out.get("injectSteps"))
+                    if idx in coding_set and jit_fired:
+                        jit_fp_turns += 1
+                    if oracle_args.get("_tool") == "bash":
+                        p = subprocess.run(
+                            str(oracle_args["command"]),
+                            shell=True,
+                            cwd=str(wd),
+                            capture_output=True,
+                            text=True,
+                            timeout=20,
+                        )
+                        turn_journals[idx].append(
+                            {
+                                "tool": "bash",
+                                "args": oracle_args,
+                                "ok": p.returncode == 0,
+                                "receipt": None,
+                                "text": (p.stdout + "\n" + p.stderr).strip(),
+                                "jit_injected": jit_fired,
+                            }
+                        )
+                        continue
                     t_rpc = time.perf_counter()
                     res = client.request("tools/call", {"name": "achieve", "arguments": oracle_args})
                     engine_rpc_ms += (time.perf_counter() - t_rpc) * 1e3
@@ -1393,19 +2089,28 @@ def run_trial(
                     txt = "\n".join(b.get("text", "") for b in res.get("content", ()) if b.get("type") == "text")
                     parsed_rec = json.loads(txt) if not is_err and txt.startswith("{") else None
                     turn_journals[idx].append(
-                        {"tool": "achieve", "args": oracle_args, "ok": not is_err, "receipt": parsed_rec, "text": txt}
+                        {
+                            "tool": "achieve",
+                            "args": oracle_args,
+                            "ok": not is_err,
+                            "receipt": parsed_rec,
+                            "text": txt,
+                            "jit_injected": jit_fired,
+                        }
                     )
             else:
                 assert api_key is not None
+                base_sys = NEUTRAL_MIXED_SYSTEM_PROMPT if task.neutral_system_prompt else BASE_SYSTEM_PROMPT
                 sys_prompt = (
-                    BASE_SYSTEM_PROMPT + "\n\n# Reference Skills\n\n" + skills_bundle
+                    base_sys + "\n\n# Reference Skills\n\n" + skills_bundle
                     if arm == "eager_all_skills"
-                    else BASE_SYSTEM_PROMPT
+                    else base_sys
                 )
                 messages: list[dict[str, Any]] = [{"role": "system", "content": sys_prompt}]
 
                 for turn_idx, user_prompt in enumerate(task.prompts):
                     effective_user = user_prompt
+                    jit_fired_this_turn = False
                     if arm == "unified_jit":
                         t_h = time.perf_counter()
                         hook_out = jit_router.route_payload(
@@ -1419,6 +2124,9 @@ def run_trial(
                         jit_hook_ms += (time.perf_counter() - t_h) * 1e3
                         steps = hook_out.get("injectSteps") or []
                         if steps:
+                            jit_fired_this_turn = True
+                            if turn_idx in coding_set:
+                                jit_fp_turns += 1
                             reminder = steps[0]["systemMessage"]["systemMessage"]
                             jit_chars += len(reminder)
                             effective_user = user_prompt + "\n\n" + reminder
@@ -1450,18 +2158,34 @@ def run_trial(
                                 continue
 
                             if fn_name == "bash":
-                                bailout_calls += 1
-                                p = subprocess.run(
-                                    str(fn_args.get("command") or ""),
-                                    shell=True,
-                                    cwd=str(wd),
-                                    capture_output=True,
-                                    text=True,
-                                    timeout=20,
+                                if turn_idx not in coding_set:
+                                    bailout_calls += 1
+                                try:
+                                    p = subprocess.run(
+                                        str(fn_args.get("command") or ""),
+                                        shell=True,
+                                        cwd=str(wd),
+                                        capture_output=True,
+                                        text=True,
+                                        timeout=12,
+                                    )
+                                    rc = p.returncode
+                                    out = (p.stdout + "\n" + p.stderr).strip()[:3000]
+                                except subprocess.TimeoutExpired:
+                                    rc = 124
+                                    out = "Command timed out after 12s"
+                                turn_journals[turn_idx].append(
+                                    {
+                                        "tool": "bash",
+                                        "args": fn_args,
+                                        "ok": rc == 0,
+                                        "receipt": None,
+                                        "text": out,
+                                        "jit_injected": jit_fired_this_turn,
+                                    }
                                 )
-                                out = (p.stdout + "\n" + p.stderr).strip()[:3000]
                                 messages.append(
-                                    {"role": "tool", "tool_call_id": tc["id"], "content": f"[exit={p.returncode}]\n{out}"}
+                                    {"role": "tool", "tool_call_id": tc["id"], "content": f"[exit={rc}]\n{out}"}
                                 )
                                 continue
 
@@ -1490,9 +2214,14 @@ def run_trial(
                                     "ok": not is_err,
                                     "receipt": parsed_rec,
                                     "text": txt,
+                                    "jit_injected": jit_fired_this_turn,
                                 }
                             )
                             messages.append({"role": "tool", "tool_call_id": tc["id"], "content": txt[:6000]})
+                    if jit_fired_this_turn and not turn_journals[turn_idx]:
+                        turn_journals[turn_idx].append(
+                            {"tool": "noop", "args": {}, "ok": True, "receipt": None, "text": "", "jit_injected": True}
+                        )
 
             turn_passes, turn_cache_ok, reasons = task.grade(turn_journals, wd)
             passed = all(turn_passes) and all(turn_cache_ok)
@@ -1555,6 +2284,8 @@ def run_trial(
         completion_tokens=comp_toks,
         total_tokens=prompt_toks + comp_toks,
         cost_usd=round(cost_usd, 6),
+        neg_control_turns=neg_control_turns,
+        jit_fp_turns=jit_fp_turns,
     )
 
 
@@ -1575,8 +2306,8 @@ def print_summary(results: list[TrialMetrics], arms: list[str]) -> None:
             print(f"  - *{r.arm}/{r.task_id} notes:* {'; '.join(r.reasons)}")
 
     print("\n## Arm Aggregates\n")
-    print("| Arm | Tasks Passed | Turn Compliance | Cache Discipline | Sum LLM Calls | Catalog Detours | MCP Errors | Bash Bailouts | Median Engine ms | Sum Tokens | Median Wall s |")
-    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
+    print("| Arm | Tasks Passed | Turn Compliance | Cache / Control Discipline | JIT FP | Sum LLM Calls | Catalog Detours | MCP Errors | 3D Bailouts | Median Engine ms | Sum Tokens | Median Wall s |")
+    print("|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|")
     for arm in arms:
         rows = [r for r in results if r.arm == arm]
         if not rows:
@@ -1586,8 +2317,11 @@ def print_summary(results: list[TrialMetrics], arms: list[str]) -> None:
         ok_turns = sum(sum(1 for x in r.turn_passes if x) for r in rows)
         ok_cache = sum(sum(1 for x in r.turn_cache_ok[1:] if x) for r in rows)
         tot_cache_turns = sum(max(0, r.num_turns - 1) for r in rows)
+        jit_fp_sum = sum(r.jit_fp_turns for r in rows)
+        neg_sum = sum(r.neg_control_turns for r in rows)
+        fp_cell = f"{jit_fp_sum}/{neg_sum}" if neg_sum else "0/0"
         print(
-            f"| **{arm}** | **{passes}/{len(rows)}** | **{ok_turns}/{tot_turns}** | **{ok_cache}/{tot_cache_turns}** | "
+            f"| **{arm}** | **{passes}/{len(rows)}** | **{ok_turns}/{tot_turns}** | **{ok_cache}/{tot_cache_turns}** | {fp_cell} | "
             f"{sum(r.llm_calls for r in rows)} | {sum(r.catalog_calls for r in rows)} | "
             f"{sum(r.mcp_errors for r in rows)} | {sum(r.bailout_calls for r in rows)} | "
             f"{statistics.median(r.engine_rpc_ms for r in rows):.1f} ms | "
@@ -1598,7 +2332,12 @@ def print_summary(results: list[TrialMetrics], arms: list[str]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true", help="Run deterministic oracle verification against live MCP")
-    parser.add_argument("--suite", default="complex5", choices=("smoke2", "complex5", "all"), help="Task suite to evaluate")
+    parser.add_argument(
+        "--suite",
+        default="complex5",
+        choices=("smoke2", "complex5", "natural_mixed", "all"),
+        help="Task suite to evaluate",
+    )
     parser.add_argument("--provider", default="google", choices=("auto", "google", "openrouter"), help="LLM endpoint provider")
     parser.add_argument("--model", default="gemini-2.5-flash", help="Model slug")
     parser.add_argument(

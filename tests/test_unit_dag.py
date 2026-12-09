@@ -142,12 +142,18 @@ class DagUnitTest(unittest.TestCase):
         self.assertEqual(r_v2["ran"], ["upstream", "downstream"])
         self.assertNotEqual(r_v2["products"]["downstream"]["sha256"], r1["products"]["downstream"]["sha256"])
 
-        # Revert A -> B -> A: hits multi-revision CAS immediately with ran == []!
+        # Revert A -> B -> A with `receipt="changed"`: hits multi-revision CAS with `ran == []`
+        # AND still reports `downstream` in `products` because its artifact changed back from B to A!
         r_revert = self.ops.execute_request(
             "achieve",
-            {"goals": ["downstream"], "products": {"upstream": products_v1["upstream"]}},
+            {
+                "goals": ["downstream"],
+                "receipt": "changed",
+                "products": {"upstream": products_v1["upstream"]},
+            },
         )
         self.assertEqual(r_revert["ran"], [])
+        self.assertIn("downstream", r_revert["products"])
         self.assertEqual(r_revert["products"]["downstream"]["sha256"], r1["products"]["downstream"]["sha256"])
 
     def test_parallel_execution_speedup_and_deterministic_ran_order(self) -> None:
@@ -309,6 +315,40 @@ class DagUnitTest(unittest.TestCase):
                 },
             )
 
+        # Inline DSL inside `script_path`, `export(...)` inside `code`, and Rootcause bare variable lines fail in 0 ms
+        with self.assertRaisesRegex(ValueError, r'pass inline Pipe DSL strings in "code"'):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["a"],
+                    "products": {"a": {"engine": "sculta", "script_path": "p = box(1,1,1)", "output": "a.glb"}},
+                },
+            )
+        with self.assertRaisesRegex(ValueError, r'Do not call export\(\.\.\.\) inside "code"'):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["a"],
+                    "products": {
+                        "a": {"engine": "sculta", "code": 'p = box(1,1,1)\nexport(p, "a.glb")', "output": "a.glb"}
+                    },
+                },
+            )
+        with self.assertRaisesRegex(ValueError, r"Rootcause line 'alpine' must call a generator or pipe"):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["w"],
+                    "products": {
+                        "w": {
+                            "engine": "rootcause",
+                            "code": "alpine = rock(seed=1)\nalpine",
+                            "output": "w.glb",
+                        }
+                    },
+                },
+            )
+
     def test_layer2_dual_harness_jit_router_and_sliding_cooldown(self) -> None:
         sys.path.insert(0, str(ROOT / "plugin" / "hooks"))
         import jit_router
@@ -381,6 +421,70 @@ class DagUnitTest(unittest.TestCase):
             }
         )
         self.assertIn("requires", typed["injectSteps"][0]["systemMessage"]["systemMessage"])
+
+        # 7. Adversarial coding negative controls (before AND after active 3D turns): 0.0% false positives
+        adversarial_coding_prompts = [
+            "Fix the CSS cascade bug where the modal preview card still overflows on PNG thumbnails",
+            "Migrate the SQLAlchemy ORM schema trigger and run pytest via uvx",
+            "Profile the B-tree index lookup and step through the binary search in lldb",
+            "Render an SVG chart component in React and save a PNG screenshot in Playwright",
+            "Plot latency histograms as SVG and PNG files using matplotlib",
+            "Refactor the JSON array parser and keep the HTTP response cached in Redis",
+            "Update git worktree cleanup and inspect Docker container logs",
+            "Change retry timeout in planner/client.py to 30 seconds and run unit tests",
+            "Keep pyver.txt and append 'checked' on a second line",
+            "Hello world! Explain how SHA-256 stat fast-paths work in Python",
+        ]
+        for idx, neg_prompt in enumerate(adversarial_coding_prompts):
+            # Fresh session check
+            fresh_res = jit_router.route_payload(
+                {"conversationId": f"neg-fresh-{idx}", "invocationNum": 0, "lastUserInput": neg_prompt}
+            )
+            self.assertEqual(fresh_res, {}, f"False positive on fresh coding prompt: {neg_prompt!r}")
+            # Mid-session check right after an active 3D turn (`conv-1` already fired 3D rules!)
+            mid_res = jit_router.route_payload(
+                {"conversationId": "conv-1", "invocationNum": 0, "lastUserInput": neg_prompt}
+            )
+            self.assertEqual(mid_res, {}, f"False positive on post-3D coding prompt: {neg_prompt!r}")
+
+        # 8. Zero-engine-name natural-language 3D prompts: 100% recall with sub-2ms routing latency
+        natural_3d_cases = [
+            (
+                "nat-faceplate",
+                "Design a rounded aluminum synthesizer faceplate with smooth G2 corner fillets and a laser-cut .svg profile, extrude it to a 3D .glb, and render a studio preview .png",
+                "extrude2d",
+            ),
+            (
+                "nat-hinge",
+                "Build a two-part articulated copper-and-slate hinge with UV-packed ORM texture maps, per-part UCX_ convex collision hulls, and a 24-fps opening animation from 0 to 90 degrees",
+                "bind_clip",
+            ),
+            (
+                "nat-alpine",
+                "Generate an 80m eroded alpine mountain ridge stamped with a flat building pad, place a hollow concrete shelter with 0.3m wall thickness on it, and render a daylight composite PNG",
+                "hero(false)",
+            ),
+            (
+                "nat-reedit",
+                "Create a two-part CAD base and cylinder post, run mesh conditioning with convex collision hulls, re-import the conditioned .glb preserving separate named parts while stripping UCX_ hulls, and render a studio shot",
+                "load_scene",
+            ),
+            (
+                "nat-bracket",
+                "Model a 3D beveled mounting bracket as .glb and .step, pack UVs on the mesh, and render a path-traced product shot",
+                "products",
+            ),
+        ]
+        t0 = time.perf_counter()
+        for cid, nat_prompt, expected_token in natural_3d_cases:
+            nat_res = jit_router.route_payload(
+                {"conversationId": cid, "invocationNum": 0, "lastUserInput": nat_prompt}
+            )
+            self.assertIn("injectSteps", nat_res, f"Missed natural 3D prompt: {nat_prompt!r}")
+            body = nat_res["injectSteps"][0]["systemMessage"]["systemMessage"]
+            self.assertIn(expected_token, body, f"Wrong rule selected for {cid}: got {body!r}")
+        per_call_ms = ((time.perf_counter() - t0) * 1e3) / len(natural_3d_cases)
+        self.assertLess(per_call_ms, 5.0, f"Router too slow: {per_call_ms:.2f} ms/call")
 
 
 if __name__ == "__main__":

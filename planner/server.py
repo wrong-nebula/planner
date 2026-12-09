@@ -79,6 +79,7 @@ class Operations(Stack):
         )
         self.plan_cache = PlanCache()
         self.product_state: tuple[dict[str, Any], dict[str, Any], ArtifactCache] = ({}, {}, ArtifactCache())
+        self._last_goal_outputs: dict[str, Any] = {}
 
     def product_client(self, engine: str, directory: Path) -> Client:
         listener = (
@@ -197,13 +198,14 @@ class Operations(Stack):
                 else:
                     result = {"directory": str(self.directory), "ran": []}
                 result["ran"] = graph.ran
+                full_outputs = dict(outputs)
                 if any(g in graph.definitions or g in graph.inputs for g in goals):
                     if receipt == "changed":
                         ran_set = set(graph.ran)
                         outputs = {
                             g: entry
                             for g, entry in outputs.items()
-                            if g in ran_set or g in graph.inputs
+                            if g in ran_set or g in graph.inputs or self._last_goal_outputs.get(g) != entry
                         }
                     result["products"] = outputs
             elif method == "execute":
@@ -218,6 +220,7 @@ class Operations(Stack):
 
         if graph is not None:
             self.product_state = (graph.definitions, graph.inputs, graph.cache)
+            self._last_goal_outputs.update(full_outputs)
         self.config, self.files, self.clip = sources, files, job.clip
         self.revision += 1
         return {**result, "revision": self.revision}

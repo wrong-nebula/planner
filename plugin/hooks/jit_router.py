@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 import time
@@ -21,6 +22,50 @@ import urllib.request
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_RULES_PATH = HERE / "rules.yaml"
+_TERM_REGEX_CACHE: dict[str, re.Pattern[str]] = {}
+_WEAK_TIER2_CUES = re.compile(
+    r"\b(?:3d|cad|mesh|glb|stl|3mf|extrud\w*|bevel\w*|fillet\w*|hinge\w*|terrain\w*|turntable\w*|product[\s_-]+shot\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _inflect_word(word: str) -> str:
+    esc = re.escape(word)
+    if len(word) <= 3 or any(ch.isdigit() for ch in word):
+        return rf"{esc}s?"
+    if word == "cut":
+        return r"cut(?:s|ting)?"
+    if word.endswith("e"):
+        return rf"{re.escape(word[:-1])}(?:e|es|ed|ing)"
+    if word.endswith("y") and len(word) > 4 and word[-2] not in "aeiou":
+        return rf"{re.escape(word[:-1])}(?:y|ies|ied)"
+    return rf"{esc}(?:s|es|ed|ing)?"
+
+
+def _compile_term(term: str) -> re.Pattern[str]:
+    pat = _TERM_REGEX_CACHE.get(term)
+    if pat is not None:
+        return pat
+    t = term.strip().lower()
+    if t.startswith("."):
+        regex = rf"(?<![a-z0-9_/]){re.escape(t)}s?\b"
+    elif t.endswith(("(", "_", "=")):
+        regex = rf"\b{re.escape(t)}"
+    else:
+        parts = [p for p in re.split(r"[\s_-]+", t) if p]
+        if len(parts) == 1:
+            regex = rf"\b{_inflect_word(parts[0])}\b"
+        else:
+            head = [re.escape(p) for p in parts[:-1]]
+            tail = _inflect_word(parts[-1])
+            regex = r"\b" + r"[\s_-]+".join([*head, tail]) + r"\b"
+    compiled = re.compile(regex, re.IGNORECASE)
+    _TERM_REGEX_CACHE[term] = compiled
+    return compiled
+
+
+def _term_matches(term: str, text: str) -> bool:
+    return _compile_term(term).search(text) is not None
 
 
 def _load_catalog(path: Path) -> tuple[dict[str, Any], str]:
@@ -59,20 +104,24 @@ def _score_lexical(
     catalog: dict[str, Any],
     has_prior_turn: bool,
 ) -> tuple[list[tuple[int, dict[str, Any]]], list[str]]:
-    lower = prompt.lower()
+    anchors = catalog.get("domain_anchors", ())
+    if anchors and not any(_term_matches(anchor, prompt) for anchor in anchors):
+        return [], []
+
     matched_cards: list[str] = []
     for engine_id, card in catalog.get("cards", {}).items():
-        if any(trig in lower for trig in card.get("triggers", ())):
+        if any(_term_matches(trig, prompt) for trig in card.get("triggers", ())):
             matched_cards.append(engine_id)
 
+    has_achieve = _term_matches("achieve", prompt)
     scored_rules: list[tuple[int, dict[str, Any]]] = []
     for rule in catalog.get("rules", ()):
         if rule.get("requires_prior_turn") and not has_prior_turn:
             continue
-        kw_hits = sum(1 for kw in rule.get("keywords", ()) if kw in lower)
+        kw_hits = sum(1 for kw in rule.get("keywords", ()) if _term_matches(kw, prompt))
         min_eng = rule.get("min_engine_hits", 0)
         min_kw = rule.get("min_keyword_hits", 1)
-        if min_eng and len(matched_cards) < min_eng and "achieve" not in lower:
+        if min_eng and len(matched_cards) < min_eng and not has_achieve:
             continue
         if kw_hits < min_kw and not (min_eng and len(matched_cards) >= min_eng):
             continue
@@ -156,9 +205,9 @@ def route_payload(payload: dict[str, Any], rules_path: Path = DEFAULT_RULES_PATH
     selected_rule_ids = [r["id"] for _, r in scored_rules]
     selected_card_ids = list(matched_cards)
 
-    # Borderline ambiguity: consult optional local oMLX router if configured.
+    # Borderline ambiguity or zero-keyword geometric phrasing: consult optional local oMLX router if configured.
     top_score = scored_rules[0][0] if scored_rules else 0
-    if 0 < top_score < 6:
+    if (0 < top_score < 8) or (top_score == 0 and _WEAK_TIER2_CUES.search(prompt) is not None):
         reranked = _try_omlx_rerank(prompt, catalog, state)
         if reranked is not None:
             selected_rule_ids, selected_card_ids = reranked
@@ -180,14 +229,16 @@ def route_payload(payload: dict[str, Any], rules_path: Path = DEFAULT_RULES_PATH
             break
         if rid in excluded_ids:
             continue
-        prev = last_fired.get(f"rule:{rid}")
-        if prev is not None and (turn - prev) < cooldown:
-            continue
         rule = rule_by_id.get(rid)
-        if rule is not None:
-            lines.append(rule["reminder"])
-            last_fired[f"rule:{rid}"] = turn
-            excluded_ids.update(rule.get("excludes", ()))
+        if rule is None:
+            continue
+        rule_cd = int(rule.get("cooldown_turns", cooldown))
+        prev = last_fired.get(f"rule:{rid}")
+        if prev is not None and (turn - prev) < rule_cd:
+            continue
+        lines.append(rule["reminder"])
+        last_fired[f"rule:{rid}"] = turn
+        excluded_ids.update(rule.get("excludes", ()))
 
     card_lines: list[str] = []
     for cid in selected_card_ids:
