@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.1.0",
+  "scope": "asset-authoring",
+  "cooldown_turns": 4,
+  "max_rules": 2,
+  "max_cards": 3,
+  "rules": [
+    {
+      "id": "planner-route-multistage",
+      "keywords": ["clipen", "sculta", "hullyeah", "bonedry", "jolteon", "rootcause", "achieve", "extrude", "path-trace", "render", "turntable", "collision hull", "uv", "orm", "glb", "step"],
+      "min_engine_hits": 2,
+      "weight": 2,
+      "reminder": "REQUIRED (custom multi-engine DAG): Put EVERY stage under `products` with `\"engine\"`, `\"code\"`, and `\"output\"`, and list requested deliverables in `\"goals\"` (do NOT use top-level `geometry`/`motion`/`world_source` for custom `products` DAGs, and only set `requires` when upstream explicitly sets `kind`). Wire dependencies inline via `\"${goal}\"` or `\"${goal:slot}\"`."
+    },
+    {
+      "id": "planner-rigid-mechanism",
+      "keywords": ["hinge", "mechanism", "articulated", "joint", "actuate", "turntable", "gearbox", "linkage", "rig_from_parts", "ucx_", "bake_maps", "orm"],
+      "min_keyword_hits": 2,
+      "weight": 6,
+      "excludes": ["planner-route-multistage"],
+      "reminder": "REQUIRED (articulated mechanism with ORM maps + UCX_* hulls + animation + verified previews): Use `achieve`'s built-in rigid recipe (`bind_clip` preserves PBR maps & hulls; omit `products`!). Exact template:\n`{\"goals\":[\"animated\",\"preview\"],\"geometry\":\"base = box(...) | mat(...)\\narm = box(...) | mat(...)\",\"motion\":\"rig = assembly | rig_from_parts(root=\\\"base\\\",name=\\\"hinge\\\") | joint(\\\"pin\\\",parent=\\\"base\\\",child=\\\"arm\\\",type=\\\"hinge\\\",anchor=(-0.06,0,0.05),axis=(0,-1,0))\\nclip = rig | animate(name=\\\"open\\\",duration=1,fps=24,loop=false) | actuate(\\\"pin\\\",from=0,to=90)\",\"frames\":[0,24]}`\nTo re-render from a new angle on Turn 2: `{\"revision\":1,\"goals\":[\"preview\"],\"azimuth\":-45,\"frames\":[0,24]}`."
+    },
+    {
+      "id": "planner-clipen-to-sculta",
+      "keywords": ["clipen", "2d", "svg", "profile", "fillet", "g2", "extrude2d", ".ai", "dxf", "vector"],
+      "min_keyword_hits": 2,
+      "weight": 5,
+      "reminder": "REQUIRED (2D Clipen -> 3D Sculta -> Jolteon): Clipen's `.sculta` export ALREADY contains `extrude2d(...)`! Pass `\"code\": \"${profile:sculta}\"` directly to Sculta (NEVER `load()`). Exact template:\n`{\"goals\":[\"profile\",\"cad3d\",\"render\"],\"products\":{\"profile\":{\"engine\":\"clipen\",\"code\":\"plate = rect(140,90,at=(20,20)) | fill(\\\"#7a8b99\\\") | fillet(all,18,shape=\\\"g2\\\") | diff(circle(22,at=(90,65)))\",\"output\":{\"sculta\":\"p.sculta\",\"svg\":\"p.svg\"}},\"cad3d\":{\"engine\":\"sculta\",\"code\":\"${profile:sculta}\",\"output\":\"p.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${cad3d}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"r.png\",\"png_size\":[256,256]}}}`"
+    },
+    {
+      "id": "planner-world-composite",
+      "keywords": ["rootcause", "terrain", "alpine", "ridge", "erode", "stamp_pad", "flora", "boulder", "landscape", "pavilion"],
+      "min_keyword_hits": 2,
+      "weight": 5,
+      "reminder": "REQUIRED (Rootcause terrain + Sculta structure -> Jolteon): Put all 3 in `products` (do NOT use top-level `world_source`). Pipe terrain through `| hero(false)` in Jolteon so strict `CLIP=0` passes:\n`{\"goals\":[\"world\",\"structure\",\"render\"],\"products\":{\"world\":{\"engine\":\"rootcause\",\"code\":\"alpine = uplift_ridge(size=80,peak_m=260) | erode_analytical(time_myr=0.9) | stamp_pad(x=12,y=-8,width_m=20,length_m=14)\",\"output\":\"alpine_world.glb\"},\"structure\":{\"engine\":\"sculta\",\"code\":\"pavilion = box(14,10,4,at=(12,-8,220.5)) | shell(0.3)\",\"output\":\"pavilion.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${world}\\\") | hero(false)\\nimport(\\\"${structure}\\\")\\ncamera(fov=36) | frame(hero,fill=0.45,az=38,el=26)\\nenv(\\\"clear_day_sky\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"scene.png\",\"png_size\":[256,256]}}}`"
+    },
+    {
+      "id": "planner-lossy-cad-reedit",
+      "keywords": ["load_scene", "re-edit", "excluding", "preserving", "separate named parts", "conditioned", "hulls", "decompose"],
+      "min_keyword_hits": 2,
+      "weight": 5,
+      "reminder": "REQUIRED (Sculta -> Hullyeah -> Sculta `load_scene` re-import -> Jolteon): Use `load_scene(\"${conditioned}\")` in Sculta (auto-preserves named parts like `base`/`post` and strips `UCX_*` collision hulls; export keeps `scene=true` automatically):\n`{\"goals\":[\"reimported\",\"render\"],\"products\":{\"raw\":{\"engine\":\"sculta\",\"code\":\"base = box(...)\\npost = cyl(...)\",\"output\":\"raw.glb\"},\"cond\":{\"engine\":\"hullyeah\",\"code\":\"asset = load(\\\"${raw}\\\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | decompose(per_part=true,max_hulls=3)\",\"output\":\"cond.glb\"},\"reimported\":{\"engine\":\"sculta\",\"code\":\"load_scene(\\\"${cond}\\\")\",\"output\":\"clean.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${reimported}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"r.png\",\"png_size\":[256,256]}}}`"
+    },
+    {
+      "id": "planner-incremental-revision",
+      "keywords": ["keep", "cached", "azimuth", "elevation", "tweak", "change", "update only", "re-render", "height", "incremental", "revision"],
+      "requires_prior_turn": true,
+      "min_keyword_hits": 1,
+      "weight": 6,
+      "reminder": "REQUIRED (Turn 2+ incremental revision): Session state & SHA-256 CAS persist! Send ONLY the modified product(s) in `products`, keep the same `goals` array, and pass `\"revision\": <last_revision>` + `\"receipt\": \"changed\"` so unchanged upstream engines hit 0 ms cache (or for the rigid recipe: `{\"revision\":1,\"goals\":[\"preview\"],\"azimuth\":-45,\"frames\":[0,24]}`)."
+    }
+  ],
+  "cards": {
+    "clipen": {
+      "triggers": ["clipen", "2d", "svg", ".ai", "dxf", "fillet", "g2", "vector", "profile"],
+      "text": "Clipen card: `plate = rect(W,H,at=(x,y)) | fill(\"#7a8b99\") | fillet(all,R,shape=\"g2\") | diff(circle(r,at=(cx,cy)))` -> `\"output\":{\"sculta\":\"p.sculta\",\"svg\":\"p.svg\"}`."
+    },
+    "sculta": {
+      "triggers": ["sculta", "forma", "cad", "box(", "cyl(", "bevel", "shell", "extrude", "step", "3mf", "stl", "bracket", "flange", "pavilion", "hinge"],
+      "text": "Sculta card (Z-up m): `part = box(x,y,z,at=(cx,cy,cz)) | bevel(all,r) | shell(t) | cut(cyl(r,h))`; imports: `load(\"${g}\")`, `load_scene(\"${g}\")`, or `\"code\":\"${g:sculta}\"`."
+    },
+    "hullyeah": {
+      "triggers": ["hullyeah", "uv_pack", "bake_maps", "decompose", "collision", "hull", "ucx", "orm", "repair", "scan", "decimate"],
+      "text": "Hullyeah card: `asset = load(\"${g}\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | bake_maps(res=128) | decompose(per_part=true,max_hulls=6)`."
+    },
+    "bonedry": {
+      "triggers": ["bonedry", "rig", "joint", "animate", "actuate", "xpbd", "wind_sway", "tree_rig", "motion", "kinematic", "urdf", "mjcf"],
+      "text": "BoneDry card: `assembly = load(\"${g}\")`, `rig = assembly | rig_from_parts(root=\"base\",name=\"r\") | joint(\"pin\",parent=\"base\",child=\"arm\",type=\"hinge\",anchor=(x,y,z),axis=(0,-1,0))`, `clip = rig | animate(name=\"open\",duration=1,fps=24,loop=false) | actuate(\"pin\",from=0,to=90)`."
+    },
+    "jolteon": {
+      "triggers": ["jolteon", "render", "path-trace", "studio", "agx", "camera", "hdri", "poster", "still", "png", "exr", "preview"],
+      "text": "Jolteon card: `import(\"${g}\")` (`| hero(false)` on background terrain), `camera(fov=36) | frame(hero,fill=0.62,az=32,el=25)`, `env(\"studio_3point\")`, `render(engine=\"fast\"|\"pt\",res=(W,H),tone=\"agx\")` (must match `\"png_size\":[W,H]`)."
+    },
+    "rootcause": {
+      "triggers": ["rootcause", "terrain", "uplift_ridge", "alpine", "erode", "stamp_pad", "rock(", "tree(", "grow_tree", "biome", "world"],
+      "text": "Rootcause card: `alpine = uplift_ridge(size=80,peak_m=260) | erode_analytical(time_myr=0.9) | stamp_pad(x=12,y=-8,width_m=20,length_m=14)` -> `\"output\":\"alpine_world.glb\"`."
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wrong-planner": {
+      "command": "python3",
+      "args": ["../gateway.py", "--output", "/tmp/goal-planner"]
+    }
+  }
+}

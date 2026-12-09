@@ -1,0 +1,17 @@
+{
+  "name": "wrong-planner",
+  "displayName": "Wrong.Systems Goal Planner",
+  "version": "0.2.0",
+  "description": "Parallel cross-engine Goal Planner (`achieve` MCP gateway) resolving 2D and 3D deliverable DAGs backward across Clipen, Sculta, Hullyeah, BoneDry, Jolteon, and Rootcause with persistent worker pools and early-cutoff SHA-256 caching.",
+  "author": {
+    "name": "WrongNebula",
+    "url": "https://wrong.systems"
+  },
+  "homepage": "https://wrong.systems/planner",
+  "repository": "https://github.com/wrong-nebula/planner",
+  "suggestedPrompts": [
+    "Author a G2-filleted 2D flange profile in Clipen, extrude it in Sculta, and path-trace a 512x512 studio still in Jolteon via achieve",
+    "Model an articulated two-part hinge in Sculta, bake ORM maps and UCX_* collision hulls in Hullyeah, animate 24 frames in BoneDry, and render verified views",
+    "Grade an architectural pad into an eroded alpine ridge in Rootcause, place a Sculta pavilion on it, and render the composite in Jolteon"
+  ]
+}

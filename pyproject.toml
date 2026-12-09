@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wrong-planner"
+version = "0.2.0"
+description = "Parallel cross-engine Goal Planner (`achieve` stdio MCP gateway) for Clipen, Sculta, Hullyeah, BoneDry, Jolteon, and Rootcause."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT OR Apache-2.0" }
+authors = [{ name = "WrongNebula", url = "https://wrong.systems" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://wrong.systems/planner"
+Repository = "https://github.com/wrong-nebula/planner"
+
+[project.scripts]
+wrong-planner = "planner.server:main"
+goal-planner = "planner.server:main"
+
+[tool.setuptools.packages.find]
+include = ["planner*"]
