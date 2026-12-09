@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "scope": "asset-authoring",
   "cooldown_turns": 4,
   "max_rules": 2,
@@ -42,6 +42,13 @@
       "reminder": "REQUIRED (Sculta -> Hullyeah -> Sculta `load_scene` re-import -> Jolteon): Use `load_scene(\"${conditioned}\")` in Sculta (auto-preserves named parts like `base`/`post` and strips `UCX_*` collision hulls; export keeps `scene=true` automatically):\n`{\"goals\":[\"reimported\",\"render\"],\"products\":{\"raw\":{\"engine\":\"sculta\",\"code\":\"base = box(...)\\npost = cyl(...)\",\"output\":\"raw.glb\"},\"cond\":{\"engine\":\"hullyeah\",\"code\":\"asset = load(\\\"${raw}\\\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | decompose(per_part=true,max_hulls=3)\",\"output\":\"cond.glb\"},\"reimported\":{\"engine\":\"sculta\",\"code\":\"load_scene(\\\"${cond}\\\")\",\"output\":\"clean.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${reimported}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"r.png\",\"png_size\":[256,256]}}}`"
     },
     {
+      "id": "planner-typed-alternatives",
+      "keywords": ["alternative", "alternatives", "array", "kind", "requires", "skinned", "pruned", "routing"],
+      "min_keyword_hits": 2,
+      "weight": 5,
+      "reminder": "REQUIRED (typed `kind` / `requires` alternative array routing): Set `products.<goal>` to a JSON array `[...]` of alternative producers tagged with `\"kind\"`, and filter downstream via `\"requires\": {\"<goal>\": \"<kind>\"}` (unsatisfiable alternatives are pruned before execution). Exact template:\n`{\"goals\":[\"turret\",\"render\"],\"products\":{\"base\":[{\"engine\":\"bonedry\",\"kind\":\"skinned\",\"code\":\"r = tree_rig(\\\"oak\\\",res=8)\\nclip = r | animate(name=\\\"w\\\",duration=1,fps=4) | wind_sway(speed=4.0)\",\"output\":\"unused.glb\"},{\"engine\":\"sculta\",\"kind\":\"cad\",\"code\":\"p = cyl(0.6,0.2,segs=48) | bevel(all,0.02)\",\"output\":\"base.glb\"}],\"turret\":{\"engine\":\"sculta\",\"kind\":\"cad\",\"requires\":{\"base\":\"cad\"},\"code\":\"t = load(\\\"${base}\\\") | cut(cyl(0.15,0.6))\",\"output\":\"turret.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${turret}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=26)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"turret.png\",\"png_size\":[256,256]}}}`"
+    },
+    {
       "id": "planner-incremental-revision",
       "keywords": ["keep", "cached", "azimuth", "elevation", "tweak", "change", "update only", "re-render", "height", "incremental", "revision"],
       "requires_prior_turn": true,
@@ -57,7 +64,7 @@
     },
     "sculta": {
       "triggers": ["sculta", "forma", "cad", "box(", "cyl(", "bevel", "shell", "extrude", "step", "3mf", "stl", "bracket", "flange", "pavilion", "hinge"],
-      "text": "Sculta card (Z-up m): `part = box(x,y,z,at=(cx,cy,cz)) | bevel(all,r) | shell(t) | cut(cyl(r,h))`; imports: `load(\"${g}\")`, `load_scene(\"${g}\")`, or `\"code\":\"${g:sculta}\"`."
+      "text": "Sculta card (Z-up m): `part = box(x,y,z,at=(cx,cy,cz)) | bevel(all,r) | shell(t) | cut(cyl(r,h))`; imports: `load(\"${g}\")`, `load_scene(\"${g}\")`, `load_solid(\"${g}\")`, or `\"code\":\"${g:sculta}\"`."
     },
     "hullyeah": {
       "triggers": ["hullyeah", "uv_pack", "bake_maps", "decompose", "collision", "hull", "ucx", "orm", "repair", "scan", "decimate"],

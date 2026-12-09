@@ -48,6 +48,7 @@ Optional flags:
 python3 -m unittest discover -s tests -v
 python3 bench/bench_planner.py
 python3 bench/bench_workflows.py --rounds 7
+python3 bench/eval_planner_ax.py --self-test --suite all
 ```
 
 ### Graded 12-Workflow Benchmark (`bench/workflows_results.json`)
@@ -68,3 +69,13 @@ Measured across 7 scored rounds per configuration at `480×480` render resolutio
 | `W10` | All-6-engine chronometer showcase | `9 / 4 / 6` | `494.8` | `276.2` (`1.79×`) | `42.3` | `9.39` | `0.90` | `0.41` |
 | `W11` | 16-node modular robotics kit | `16 / 3 / 4` | `266.6` | `83.5` (`3.19×`) | `29.3` | `3.09` | `1.42` | `0.69` |
 | `W12` | 24-node 6-engine pump pipeline | `24 / 4 / 6` | `586.7` | `189.5` (`3.10×`) | `43.1` | `4.31` | `2.00` | `0.98` |
+
+### 5-Turn Multi-Engine Agent Experience Benchmark (`bench/ax_complex5_results.jsonl`)
+
+Live `gemini-2.5-flash` evaluation across 4 five-turn workflows (`20` turns / `16` stateful cache transitions per arm, spanning typed `kind`/`requires` alternative pruning, the verified rigid mechanism recipe + partial `preview_cache` expansion, 5-engine `load_solid` + `load_scene` early cutoff, and an all-6-engine chronometer DAG with multi-revision CAS undo):
+
+| Arm | Tasks Passed | Turn Compliance | Cache Discipline | LLM Calls *(min 40)* | `catalog` Detours | MCP Errors | Total Tokens | Median 5-Turn Wall |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `layer1_fast` *(no JIT)* | `1/4` | `5/20` | `4/16` | `99` | `8` | `78` | `997,463` | `43.28 s` |
+| `eager_all_skills` *(all 7 `SKILL.md` static)* | `1/4` | `5/20` | `5/16` | `73` | `2` | `43` | `2,071,239` | `49.46 s` |
+| **`unified_jit` (`plugin/hooks/rules.yaml` v1.2)** | **`4/4`** | **`20/20`** | **`16/16`** | **`41`** | **`0`** | **`1`** | **`217,083`** | **`12.96 s`** |

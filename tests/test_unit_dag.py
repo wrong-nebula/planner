@@ -261,6 +261,54 @@ class DagUnitTest(unittest.TestCase):
                 },
             )
 
+        # Jolteon camera(az=..., el=...) or unpiped frame(...) fail in 0 ms with exact pipe hint
+        with self.assertRaisesRegex(ValueError, r"camera\(\) only takes fov="):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["img"],
+                    "products": {
+                        "img": {
+                            "engine": "jolteon",
+                            "code": 'import("${mesh}")\ncamera(fov=36, az=32, el=25)\nrender(engine="fast",res=(256,256))',
+                            "output": "x.png",
+                        }
+                    },
+                },
+            )
+        with self.assertRaisesRegex(ValueError, r"frame\(\.\.\.\) must be piped from camera\(\)"):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["img"],
+                    "products": {
+                        "img": {
+                            "engine": "jolteon",
+                            "code": 'import("${mesh}")\ncamera(fov=36)\nframe(fill=0.62, az=32, el=25)\nrender(engine="fast",res=(256,256))',
+                            "output": "x.png",
+                        }
+                    },
+                },
+            )
+
+        # `requires` against an untyped upstream emits an actionable `kind` / omit-requires hint
+        with self.assertRaisesRegex(ValueError, r'declare "kind": \'cad\' on a\'s producer'):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["b"],
+                    "products": {
+                        "a": {"engine": "sculta", "code": "p = box(1,1,1)", "output": "a.glb"},
+                        "b": {
+                            "engine": "sculta",
+                            "requires": {"a": "cad"},
+                            "code": 'p = load("${a}")',
+                            "output": "b.glb",
+                        },
+                    },
+                },
+            )
+
     def test_layer2_dual_harness_jit_router_and_sliding_cooldown(self) -> None:
         sys.path.insert(0, str(ROOT / "plugin" / "hooks"))
         import jit_router
@@ -323,6 +371,16 @@ class DagUnitTest(unittest.TestCase):
             }
         )
         self.assertIn("bind_clip", cc["hookSpecificOutput"]["additionalContext"])
+
+        # 6. Typed alternative array routing fires `planner-typed-alternatives`
+        typed = jit_router.route_payload(
+            {
+                "conversationId": "conv-typed",
+                "invocationNum": 0,
+                "lastUserInput": "Define base as two alternative producers with kind 'skinned' and 'cad', and set requires={'base':'cad'} on turret",
+            }
+        )
+        self.assertIn("requires", typed["injectSteps"][0]["systemMessage"]["systemMessage"])
 
 
 if __name__ == "__main__":

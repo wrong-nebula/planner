@@ -7,6 +7,7 @@ from typing import Any
 PLANNER_WIRING_CARD: dict[str, Any] = {
     "dependencies": 'Reference upstream products inline via "${goal}" or "${goal:slot}" inside code, script, or calls (never add a "depends" key).',
     "incremental": 'Session persists products, inputs, revision, and SHA-256 CAS. On follow-up turns send only changed products with revision:<last> and receipt:"changed".',
+    "typed_alternatives": 'Goal entries in products may be a single producer object or an array of alternative producers tagged with "kind": "cad"|"conditioned"|"skinned", pruned by downstream "requires": {"<dep>": "<kind>"}.',
     "rigid_recipe": 'For articulated multi-part CAD needing UVs + ORM maps + UCX_* hulls + animation + verified renders, use top-level geometry + motion with goals:["animated","preview"].',
 }
 
@@ -44,7 +45,7 @@ ENGINE_CARDS: dict[str, dict[str, str]] = {
         "import": 'import("${shape}") or import("${world}") | hero(false) for background terrain/scenery',
         "skeleton": 'import("${shape}")\ncamera(fov=36) | frame(hero, fill=0.62, az=32, el=25)\nenv("studio_3point")\nrender(engine="fast", res=(512,512), tone="agx")',
         "outputs": '.png, .exr',
-        "gotcha": 'Always pair producer "png_size": [W, H] with render(..., res=(W, H)); pipe large background terrains through | hero(false) to avoid CLIP=0.',
+        "gotcha": 'camera() only takes fov=... (pipe into | frame(fill=0.62, az=32, el=25) for angles); pair "png_size": [W, H] with render(..., res=(W, H)); pipe background terrain through | hero(false).',
     },
     "rootcause": {
         "role": "Procedural eroded terrains, stamped building pads, hydrology, rocks & flora",

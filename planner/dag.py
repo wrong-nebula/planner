@@ -120,6 +120,8 @@ USAGE = "Example: " + json.dumps(EXAMPLE, separators=(",", ":")) + '. For exampl
 _ALLOWED_SPEC_KEYS = {"engine", "code", "script", "script_path", "calls", "output", "png_size", "kind", "requires"}
 _REL_LOAD_IN_CODE = re.compile(r'\b(?:load|load_scene|load_solid|import)\(\s*"(?!/|\$\{)')
 _JOLTEON_BAD_LOAD = re.compile(r'\bload(?:_scene|_solid)?\s*\(\s*"\$\{')
+_JOLTEON_BAD_CAMERA_ANGLES = re.compile(r"\bcamera\s*\([^)]*\b(?:az|azimuth|el|elevation)\s*=")
+_JOLTEON_UNPIPED_FRAME = re.compile(r"(?:^|[;\n])\s*frame\s*\(")
 _NON_JOLTEON_BAD_IMPORT = re.compile(r'\bimport\s*\(\s*"\$\{')
 _JOLTEON_RENDER_CALL = re.compile(r"\brender\s*\(([^)]*)\)")
 
@@ -131,6 +133,16 @@ def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
     if canon == "jolteon":
         if _JOLTEON_BAD_LOAD.search(code):
             raise ValueError('Jolteon uses import("${goal}"), not load("${goal}")')
+        if _JOLTEON_BAD_CAMERA_ANGLES.search(code):
+            raise ValueError(
+                "Jolteon camera() only takes fov=...; pipe into frame() for angles: "
+                "camera(fov=36) | frame(fill=0.62, az=32, el=25)"
+            )
+        if _JOLTEON_UNPIPED_FRAME.search(code):
+            raise ValueError(
+                "Jolteon frame(...) must be piped from camera(): "
+                "camera(fov=36) | frame(fill=0.62, az=32, el=25)"
+            )
         if "png_size" in spec:
             renders = list(_JOLTEON_RENDER_CALL.finditer(code))
             if renders and not any("res=" in m.group(1) for m in renders):
@@ -140,7 +152,11 @@ def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
                 )
     elif canon in ("sculta", "hullyeah", "bonedry"):
         if _NON_JOLTEON_BAD_IMPORT.search(code):
-            verb = 'load("${goal}") or load_scene("${goal}")' if canon == "sculta" else 'load("${goal}")'
+            verb = (
+                'load("${goal}"), load_scene("${goal}"), or load_solid("${goal}")'
+                if canon == "sculta"
+                else 'load("${goal}")'
+            )
             raise ValueError(f"{canon} uses {verb}, not import(\"${{goal}}\")")
 
 
@@ -362,7 +378,12 @@ class ProductPlan:
 
         def check_kind(name: str, kind: str | None, required: str | None) -> None:
             if required is not None and kind != required:
-                raise ValueError(f"{name} requires kind {required!r}, got {kind or 'undeclared'!r}")
+                hint = (
+                    f' (declare "kind": {required!r} on {name}\'s producer, or omit "requires" when {name} is untyped)'
+                    if kind is None
+                    else ""
+                )
+                raise ValueError(f"{name} requires kind {required!r}, got {kind or 'undeclared'!r}{hint}")
 
         def check_output(
             name: str,
