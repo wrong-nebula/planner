@@ -1,15 +1,15 @@
 {
   "schema_version": "1.0.0",
-  "generated_at": "2026-12-09T18:26:35Z",
+  "generated_at": "2026-12-09T19:33:23Z",
   "host": {
     "cpu": "Apple M1",
     "cores": 8,
     "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
     "python": "3.13.1",
     "load_avg": [
-      10.27,
-      10.7,
-      8.6
+      5.63,
+      5.32,
+      5.69
     ]
   },
   "rounds": 7,
@@ -33,116 +33,116 @@
       "alt_description": "Four-view Sculta studio sheet of a brushed-steel turbine flange with 36 bolt holes, keyway bore and brass collar.",
       "hero": {
         "file": "w01_hero.png",
-        "bytes": 56024,
-        "sha256_16": "803a6bd3b48e9b55"
+        "bytes": 63943,
+        "sha256_16": "996893ab78f47b8a"
       },
-      "plan_only_new_ms": 0.182,
-      "plan_only_cached_ms": 0.083,
+      "plan_only_new_ms": 0.167,
+      "plan_only_cached_ms": 0.113,
       "seq_cold": {
-        "median_ms": 309.13,
-        "min_ms": 279.634,
-        "max_ms": 317.291,
+        "median_ms": 161.256,
+        "min_ms": 154.636,
+        "max_ms": 179.348,
         "series_ms": [
-          291.36,
-          296.964,
-          317.291,
-          279.634,
-          309.13,
-          311.774,
-          309.217
+          155.559,
+          155.516,
+          154.636,
+          161.256,
+          170.705,
+          174.464,
+          179.348
         ]
       },
       "par_fresh": {
-        "median_ms": 298.85,
-        "min_ms": 277.127,
-        "max_ms": 424.548,
+        "median_ms": 164.464,
+        "min_ms": 163.326,
+        "max_ms": 168.391,
         "series_ms": [
-          289.749,
-          298.85,
-          299.059,
-          277.127,
-          295.978,
-          377.144,
-          424.548
+          168.391,
+          163.474,
+          164.464,
+          163.97,
+          165.103,
+          166.24,
+          163.326
         ]
       },
       "seq_pooled": {
-        "median_ms": 304.007,
-        "min_ms": 282.97,
-        "max_ms": 313.684,
+        "median_ms": 166.102,
+        "min_ms": 161.421,
+        "max_ms": 180.875,
         "series_ms": [
-          294.648,
-          313.684,
-          306.423,
-          282.97,
-          304.007,
-          292.487,
-          304.396
+          177.301,
+          180.875,
+          169.419,
+          166.102,
+          165.351,
+          161.521,
+          161.421
         ]
       },
       "par_pooled": {
-        "median_ms": 306.361,
-        "min_ms": 284.236,
-        "max_ms": 356.701,
+        "median_ms": 154.393,
+        "min_ms": 151.768,
+        "max_ms": 176.842,
         "series_ms": [
-          289.112,
-          306.361,
-          302.688,
-          284.236,
-          337.498,
-          356.701,
-          329.6
+          176.842,
+          156.678,
+          153.759,
+          158.874,
+          151.768,
+          152.473,
+          154.393
         ]
       },
       "warm_hit": {
-        "median_ms": 0.093,
-        "min_ms": 0.088,
-        "max_ms": 0.107,
+        "median_ms": 0.1,
+        "min_ms": 0.095,
+        "max_ms": 0.112,
         "series_ms": [
-          0.092,
-          0.107,
-          0.093,
-          0.088,
           0.104,
-          0.099,
-          0.092
+          0.097,
+          0.095,
+          0.103,
+          0.097,
+          0.1,
+          0.112
         ]
       },
       "leaf_edit": {
-        "median_ms": 316.32,
-        "min_ms": 286.774,
-        "max_ms": 328.144,
+        "median_ms": 154.788,
+        "min_ms": 152.88,
+        "max_ms": 170.489,
         "series_ms": [
-          297.064,
-          302.037,
-          316.32,
-          286.774,
-          328.144,
-          322.306,
-          323.32
+          170.489,
+          153.099,
+          154.764,
+          154.802,
+          152.88,
+          154.788,
+          157.844
         ],
         "ran_nodes": 1
       },
       "early_cutoff": null,
       "cas_revert": {
-        "median_ms": 0.212,
-        "min_ms": 0.178,
-        "max_ms": 0.225,
+        "median_ms": 0.184,
+        "min_ms": 0.175,
+        "max_ms": 0.402,
         "series_ms": [
-          0.178,
-          0.197,
-          0.203,
-          0.224,
-          0.221,
-          0.212,
-          0.225
+          0.186,
+          0.402,
+          0.175,
+          0.184,
+          0.177,
+          0.192,
+          0.18
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.03,
-      "speedup_seq_pooled": 1.02,
-      "speedup_par_pooled": 1.01,
-      "speedup_leaf_vs_cold": 0.98,
+      "speedup_par_fresh": 0.98,
+      "speedup_seq_pooled": 0.97,
+      "speedup_par_pooled": 1.04,
+      "speedup_leaf_vs_cold": 1.04,
       "pool_spawns": 1,
       "pool_reuses": 14
     },
@@ -162,130 +162,130 @@
       "alt_description": "Studio render of a dark-slate bevelled aluminum enclosure with milled side vents, copper top bezel and cylindrical aluminum core.",
       "hero": {
         "file": "w02_hero.png",
-        "bytes": 269503,
-        "sha256_16": "618ea119a2938e1d"
+        "bytes": 269582,
+        "sha256_16": "c0060019d012e751"
       },
-      "plan_only_new_ms": 0.234,
-      "plan_only_cached_ms": 0.109,
+      "plan_only_new_ms": 0.199,
+      "plan_only_cached_ms": 0.1,
       "seq_cold": {
-        "median_ms": 64.899,
-        "min_ms": 62.809,
-        "max_ms": 68.338,
+        "median_ms": 53.66,
+        "min_ms": 52.542,
+        "max_ms": 54.739,
         "series_ms": [
-          68.338,
-          62.809,
-          63.213,
-          64.99,
-          63.899,
-          64.899,
-          66.542
+          54.126,
+          54.739,
+          53.66,
+          53.694,
+          52.734,
+          53.409,
+          52.542
         ]
       },
       "par_fresh": {
-        "median_ms": 67.947,
-        "min_ms": 65.498,
-        "max_ms": 77.746,
+        "median_ms": 53.759,
+        "min_ms": 52.557,
+        "max_ms": 54.681,
         "series_ms": [
-          65.498,
-          66.411,
-          77.746,
-          72.266,
-          67.937,
-          75.553,
-          67.947
+          53.819,
+          54.681,
+          53.88,
+          53.536,
+          52.557,
+          53.759,
+          53.226
         ]
       },
       "seq_pooled": {
-        "median_ms": 48.002,
-        "min_ms": 44.007,
-        "max_ms": 50.981,
+        "median_ms": 38.667,
+        "min_ms": 37.429,
+        "max_ms": 41.128,
         "series_ms": [
-          45.526,
-          48.073,
-          48.002,
-          48.994,
-          50.981,
-          44.007,
-          46.086
+          38.667,
+          39.801,
+          41.128,
+          39.316,
+          37.804,
+          38.223,
+          37.429
         ]
       },
       "par_pooled": {
-        "median_ms": 46.042,
-        "min_ms": 44.353,
-        "max_ms": 49.278,
+        "median_ms": 38.553,
+        "min_ms": 38.236,
+        "max_ms": 40.134,
         "series_ms": [
-          46.952,
-          46.02,
-          44.353,
-          45.736,
-          49.278,
-          48.79,
-          46.042
+          39.271,
+          38.426,
+          38.236,
+          38.553,
+          38.382,
+          40.134,
+          39.519
         ]
       },
       "warm_hit": {
-        "median_ms": 0.118,
-        "min_ms": 0.115,
-        "max_ms": 0.126,
+        "median_ms": 0.112,
+        "min_ms": 0.109,
+        "max_ms": 0.132,
         "series_ms": [
-          0.125,
-          0.118,
-          0.126,
+          0.11,
+          0.132,
+          0.112,
+          0.109,
+          0.109,
           0.115,
-          0.12,
-          0.118,
-          0.117
+          0.115
         ]
       },
       "leaf_edit": {
-        "median_ms": 38.921,
-        "min_ms": 36.62,
-        "max_ms": 44.527,
+        "median_ms": 33.437,
+        "min_ms": 32.104,
+        "max_ms": 36.643,
         "series_ms": [
-          38.921,
-          39.224,
-          38.05,
-          44.527,
-          41.378,
-          37.796,
-          36.62
+          33.437,
+          32.104,
+          32.96,
+          33.332,
+          33.744,
+          36.643,
+          34.145
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 6.683,
-        "min_ms": 6.463,
-        "max_ms": 7.076,
+        "median_ms": 5.354,
+        "min_ms": 5.228,
+        "max_ms": 5.575,
         "series_ms": [
-          6.683,
-          6.658,
-          6.463,
-          7.025,
-          7.076,
-          6.631,
-          6.888
+          5.496,
+          5.555,
+          5.261,
+          5.228,
+          5.575,
+          5.343,
+          5.354
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.278,
-        "min_ms": 0.24,
-        "max_ms": 0.304,
+        "median_ms": 0.257,
+        "min_ms": 0.218,
+        "max_ms": 0.292,
         "series_ms": [
-          0.282,
-          0.24,
-          0.278,
-          0.3,
-          0.256,
-          0.246,
-          0.304
+          0.292,
+          0.257,
+          0.231,
+          0.274,
+          0.218,
+          0.229,
+          0.266
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 0.96,
-      "speedup_seq_pooled": 1.35,
-      "speedup_par_pooled": 1.41,
-      "speedup_leaf_vs_cold": 1.67,
+      "speedup_par_fresh": 1.0,
+      "speedup_seq_pooled": 1.39,
+      "speedup_par_pooled": 1.39,
+      "speedup_leaf_vs_cold": 1.6,
       "pool_spawns": 2,
       "pool_reuses": 28
     },
@@ -309,127 +309,127 @@
         "bytes": 229038,
         "sha256_16": "63d71ed149e98449"
       },
-      "plan_only_new_ms": 0.341,
-      "plan_only_cached_ms": 0.133,
+      "plan_only_new_ms": 0.297,
+      "plan_only_cached_ms": 0.143,
       "seq_cold": {
-        "median_ms": 93.601,
-        "min_ms": 90.359,
-        "max_ms": 97.902,
+        "median_ms": 87.011,
+        "min_ms": 83.545,
+        "max_ms": 91.732,
         "series_ms": [
-          95.069,
-          93.601,
-          90.359,
-          93.916,
-          97.902,
-          92.67,
-          92.088
+          91.732,
+          83.545,
+          87.658,
+          89.443,
+          87.011,
+          83.773,
+          83.849
         ]
       },
       "par_fresh": {
-        "median_ms": 93.651,
-        "min_ms": 91.411,
-        "max_ms": 106.898,
+        "median_ms": 82.344,
+        "min_ms": 80.941,
+        "max_ms": 83.739,
         "series_ms": [
-          91.411,
-          106.898,
-          98.524,
-          92.542,
-          92.496,
-          93.651,
-          94.175
+          83.739,
+          81.92,
+          81.465,
+          82.889,
+          82.344,
+          83.024,
+          80.941
         ]
       },
       "seq_pooled": {
-        "median_ms": 75.804,
-        "min_ms": 70.27,
-        "max_ms": 194.822,
+        "median_ms": 63.589,
+        "min_ms": 61.339,
+        "max_ms": 65.994,
         "series_ms": [
-          74.306,
-          75.804,
-          93.989,
-          72.589,
-          70.27,
-          78.306,
-          194.822
+          63.589,
+          61.82,
+          64.552,
+          63.443,
+          64.061,
+          65.994,
+          61.339
         ]
       },
       "par_pooled": {
-        "median_ms": 104.273,
-        "min_ms": 69.221,
-        "max_ms": 140.818,
+        "median_ms": 68.53,
+        "min_ms": 66.412,
+        "max_ms": 80.899,
         "series_ms": [
-          140.818,
-          120.207,
-          115.572,
-          104.273,
-          77.814,
-          73.089,
-          69.221
+          68.019,
+          73.185,
+          66.412,
+          68.208,
+          80.899,
+          75.82,
+          68.53
         ]
       },
       "warm_hit": {
-        "median_ms": 0.186,
-        "min_ms": 0.182,
-        "max_ms": 0.187,
+        "median_ms": 0.183,
+        "min_ms": 0.18,
+        "max_ms": 0.192,
         "series_ms": [
-          0.187,
+          0.192,
+          0.18,
           0.186,
-          0.186,
-          0.185,
-          0.182,
           0.183,
-          0.187
+          0.183,
+          0.182,
+          0.181
         ]
       },
       "leaf_edit": {
-        "median_ms": 40.705,
-        "min_ms": 34.794,
-        "max_ms": 110.563,
+        "median_ms": 36.93,
+        "min_ms": 30.502,
+        "max_ms": 40.802,
         "series_ms": [
-          61.245,
-          47.611,
-          110.563,
-          40.705,
-          39.825,
-          35.051,
-          34.794
+          36.93,
+          33.691,
+          30.502,
+          32.752,
+          38.002,
+          40.802,
+          37.559
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 12.386,
-        "min_ms": 11.963,
-        "max_ms": 17.207,
+        "median_ms": 11.858,
+        "min_ms": 11.646,
+        "max_ms": 12.474,
         "series_ms": [
-          17.207,
-          12.386,
-          12.386,
-          12.446,
-          12.043,
-          11.963,
-          12.054
+          12.421,
+          11.786,
+          11.858,
+          11.646,
+          12.474,
+          11.832,
+          12.231
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.425,
-        "min_ms": 0.354,
-        "max_ms": 0.922,
+        "median_ms": 0.434,
+        "min_ms": 0.363,
+        "max_ms": 0.845,
         "series_ms": [
-          0.431,
-          0.427,
-          0.922,
-          0.354,
-          0.425,
-          0.356,
-          0.361
+          0.363,
+          0.434,
+          0.845,
+          0.422,
+          0.57,
+          0.402,
+          0.445
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.0,
-      "speedup_seq_pooled": 1.23,
-      "speedup_par_pooled": 0.9,
-      "speedup_leaf_vs_cold": 2.3,
+      "speedup_par_fresh": 1.06,
+      "speedup_seq_pooled": 1.37,
+      "speedup_par_pooled": 1.27,
+      "speedup_leaf_vs_cold": 2.36,
       "pool_spawns": 3,
       "pool_reuses": 35
     },
@@ -450,130 +450,130 @@
       "alt_description": "Industrial T-valve manifold after Hullyeah UV packing, ORM map baking and convex hull decomposition: slate iron body, brass bonnet and red four-spoke handwheel.",
       "hero": {
         "file": "w04_hero.png",
-        "bytes": 240634,
-        "sha256_16": "c03b354a72a1eabb"
+        "bytes": 241343,
+        "sha256_16": "62b9a50409519ffa"
       },
-      "plan_only_new_ms": 0.288,
-      "plan_only_cached_ms": 0.15,
+      "plan_only_new_ms": 0.285,
+      "plan_only_cached_ms": 0.156,
       "seq_cold": {
-        "median_ms": 248.075,
-        "min_ms": 237.288,
-        "max_ms": 291.792,
+        "median_ms": 221.517,
+        "min_ms": 205.01,
+        "max_ms": 242.355,
         "series_ms": [
-          263.804,
-          237.288,
-          239.944,
-          291.792,
-          255.028,
-          248.075,
-          239.348
+          221.517,
+          222.926,
+          214.72,
+          218.348,
+          242.355,
+          230.206,
+          205.01
         ]
       },
       "par_fresh": {
-        "median_ms": 227.38,
-        "min_ms": 224.826,
-        "max_ms": 263.29,
+        "median_ms": 203.425,
+        "min_ms": 195.123,
+        "max_ms": 258.059,
         "series_ms": [
-          237.243,
-          236.988,
-          227.306,
-          227.38,
-          226.943,
-          263.29,
-          224.826
+          203.425,
+          258.059,
+          207.107,
+          206.826,
+          198.395,
+          195.123,
+          197.752
         ]
       },
       "seq_pooled": {
-        "median_ms": 214.641,
-        "min_ms": 211.689,
-        "max_ms": 222.744,
+        "median_ms": 185.306,
+        "min_ms": 179.373,
+        "max_ms": 205.641,
         "series_ms": [
-          222.744,
-          214.641,
-          218.038,
-          212.914,
-          217.731,
-          213.435,
-          211.689
+          187.082,
+          179.373,
+          180.939,
+          187.618,
+          205.641,
+          185.306,
+          181.952
         ]
       },
       "par_pooled": {
-        "median_ms": 221.52,
-        "min_ms": 189.862,
-        "max_ms": 366.412,
+        "median_ms": 184.846,
+        "min_ms": 173.697,
+        "max_ms": 209.028,
         "series_ms": [
-          227.039,
-          221.52,
-          202.404,
-          221.762,
-          366.412,
-          189.862,
-          192.241
+          184.721,
+          209.028,
+          199.416,
+          186.023,
+          184.846,
+          175.261,
+          173.697
         ]
       },
       "warm_hit": {
-        "median_ms": 0.202,
-        "min_ms": 0.195,
-        "max_ms": 0.271,
+        "median_ms": 0.209,
+        "min_ms": 0.197,
+        "max_ms": 0.23,
         "series_ms": [
-          0.201,
-          0.214,
-          0.195,
-          0.202,
-          0.271,
-          0.201,
-          0.21
+          0.209,
+          0.198,
+          0.208,
+          0.23,
+          0.221,
+          0.197,
+          0.215
         ]
       },
       "leaf_edit": {
-        "median_ms": 38.571,
-        "min_ms": 35.09,
-        "max_ms": 76.466,
+        "median_ms": 32.489,
+        "min_ms": 30.388,
+        "max_ms": 37.408,
         "series_ms": [
-          39.398,
-          38.047,
-          39.577,
-          76.466,
-          36.393,
-          35.09,
-          38.571
+          34.327,
+          37.408,
+          34.221,
+          32.318,
+          32.489,
+          31.202,
+          30.388
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 27.925,
-        "min_ms": 26.742,
-        "max_ms": 42.272,
+        "median_ms": 17.186,
+        "min_ms": 16.927,
+        "max_ms": 19.551,
         "series_ms": [
-          30.768,
-          27.574,
-          28.005,
-          42.272,
-          27.925,
-          26.742,
-          27.13
+          17.068,
+          19.551,
+          18.752,
+          17.383,
+          17.186,
+          16.997,
+          16.927
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.513,
-        "min_ms": 0.373,
-        "max_ms": 0.988,
+        "median_ms": 0.435,
+        "min_ms": 0.388,
+        "max_ms": 0.704,
         "series_ms": [
-          0.988,
-          0.513,
-          0.458,
-          0.472,
-          0.579,
-          0.639,
-          0.373
+          0.704,
+          0.547,
+          0.446,
+          0.435,
+          0.388,
+          0.429,
+          0.406
         ],
         "ran_nodes": 0
       },
       "speedup_par_fresh": 1.09,
-      "speedup_seq_pooled": 1.16,
-      "speedup_par_pooled": 1.12,
-      "speedup_leaf_vs_cold": 6.43,
+      "speedup_seq_pooled": 1.2,
+      "speedup_par_pooled": 1.2,
+      "speedup_leaf_vs_cold": 6.82,
       "pool_spawns": 3,
       "pool_reuses": 43
     },
@@ -593,130 +593,130 @@
       "alt_description": "Titanium optical sensor turret with cobalt dome and amber barrel lens, built after backward kind/requires selection pruned BoneDry and Rootcause alternatives.",
       "hero": {
         "file": "w05_hero.png",
-        "bytes": 214641,
-        "sha256_16": "460da971cc15c287"
+        "bytes": 214644,
+        "sha256_16": "99da48a6fa19c184"
       },
-      "plan_only_new_ms": 0.868,
-      "plan_only_cached_ms": 0.185,
+      "plan_only_new_ms": 0.28,
+      "plan_only_cached_ms": 0.138,
       "seq_cold": {
-        "median_ms": 278.642,
-        "min_ms": 131.992,
-        "max_ms": 654.237,
+        "median_ms": 90.388,
+        "min_ms": 88.939,
+        "max_ms": 91.399,
         "series_ms": [
-          139.949,
-          131.992,
-          284.247,
-          278.642,
-          333.102,
-          654.237,
-          177.847
+          89.41,
+          90.442,
+          91.399,
+          90.893,
+          89.444,
+          88.939,
+          90.388
         ]
       },
       "par_fresh": {
-        "median_ms": 195.824,
-        "min_ms": 101.246,
-        "max_ms": 263.642,
+        "median_ms": 65.794,
+        "min_ms": 65.108,
+        "max_ms": 66.712,
         "series_ms": [
-          250.359,
-          195.824,
-          157.298,
-          199.251,
-          263.642,
-          109.656,
-          101.246
+          65.108,
+          66.581,
+          65.445,
+          65.746,
+          66.366,
+          65.794,
+          66.712
         ]
       },
       "seq_pooled": {
-        "median_ms": 150.928,
-        "min_ms": 118.01,
-        "max_ms": 278.898,
+        "median_ms": 72.872,
+        "min_ms": 69.604,
+        "max_ms": 84.168,
         "series_ms": [
-          153.91,
-          150.928,
-          120.551,
-          119.896,
-          278.898,
-          158.629,
-          118.01
+          74.947,
+          76.807,
+          84.168,
+          72.872,
+          69.604,
+          72.411,
+          70.565
         ]
       },
       "par_pooled": {
-        "median_ms": 66.118,
-        "min_ms": 64.913,
-        "max_ms": 80.062,
+        "median_ms": 48.227,
+        "min_ms": 45.761,
+        "max_ms": 71.319,
         "series_ms": [
-          73.848,
-          65.992,
-          64.913,
-          80.062,
-          65.434,
-          72.18,
-          66.118
+          45.761,
+          48.28,
+          50.827,
+          48.227,
+          47.607,
+          71.319,
+          47.648
         ]
       },
       "warm_hit": {
-        "median_ms": 0.287,
-        "min_ms": 0.209,
-        "max_ms": 0.45,
+        "median_ms": 0.192,
+        "min_ms": 0.186,
+        "max_ms": 0.212,
         "series_ms": [
-          0.45,
-          0.22,
-          0.364,
-          0.387,
+          0.2,
+          0.212,
           0.209,
-          0.287,
-          0.211
+          0.192,
+          0.19,
+          0.19,
+          0.186
         ]
       },
       "leaf_edit": {
-        "median_ms": 35.656,
-        "min_ms": 32.73,
-        "max_ms": 37.942,
+        "median_ms": 30.258,
+        "min_ms": 28.189,
+        "max_ms": 33.421,
         "series_ms": [
-          36.319,
-          32.73,
-          35.656,
-          37.942,
-          35.81,
-          35.31,
-          34.524
+          28.561,
+          30.258,
+          28.704,
+          31.145,
+          32.588,
+          33.421,
+          28.189
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 24.613,
-        "min_ms": 24.185,
-        "max_ms": 25.987,
+        "median_ms": 13.063,
+        "min_ms": 12.362,
+        "max_ms": 14.231,
         "series_ms": [
-          24.732,
-          24.846,
-          24.201,
-          25.987,
-          24.262,
-          24.613,
-          24.185
+          13.398,
+          12.841,
+          13.063,
+          12.362,
+          13.214,
+          14.231,
+          12.859
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.474,
-        "min_ms": 0.403,
-        "max_ms": 0.652,
+        "median_ms": 0.465,
+        "min_ms": 0.425,
+        "max_ms": 0.804,
         "series_ms": [
-          0.469,
-          0.499,
-          0.652,
-          0.566,
-          0.474,
-          0.405,
-          0.403
+          0.804,
+          0.46,
+          0.436,
+          0.541,
+          0.51,
+          0.465,
+          0.425
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.42,
-      "speedup_seq_pooled": 1.85,
-      "speedup_par_pooled": 4.21,
-      "speedup_leaf_vs_cold": 7.81,
+      "speedup_par_fresh": 1.37,
+      "speedup_seq_pooled": 1.24,
+      "speedup_par_pooled": 1.87,
+      "speedup_leaf_vs_cold": 2.99,
       "pool_spawns": 2,
       "pool_reuses": 44
     },
@@ -736,130 +736,130 @@
       "alt_description": "Isometric studio render assembling four parallel Sculta parts on a slate deck: brass bearing housing, bored steel rotor drum and slotted copper heatsink.",
       "hero": {
         "file": "w06_hero.png",
-        "bytes": 239952,
-        "sha256_16": "f480a23515cbb4a2"
+        "bytes": 239963,
+        "sha256_16": "622991238342cdf1"
       },
-      "plan_only_new_ms": 0.491,
-      "plan_only_cached_ms": 0.192,
+      "plan_only_new_ms": 0.431,
+      "plan_only_cached_ms": 0.168,
       "seq_cold": {
-        "median_ms": 242.421,
-        "min_ms": 205.999,
-        "max_ms": 432.347,
+        "median_ms": 179.28,
+        "min_ms": 166.517,
+        "max_ms": 254.052,
         "series_ms": [
-          205.999,
-          207.956,
-          233.729,
-          242.421,
-          328.713,
-          372.074,
-          432.347
+          166.763,
+          168.523,
+          166.517,
+          179.28,
+          190.7,
+          254.052,
+          186.965
         ]
       },
       "par_fresh": {
-        "median_ms": 129.201,
-        "min_ms": 121.361,
-        "max_ms": 190.618,
+        "median_ms": 93.862,
+        "min_ms": 88.546,
+        "max_ms": 143.994,
         "series_ms": [
-          125.622,
-          190.618,
-          182.712,
-          129.201,
-          139.699,
-          122.839,
-          121.361
+          94.65,
+          93.862,
+          88.546,
+          143.994,
+          102.601,
+          91.259,
+          92.46
         ]
       },
       "seq_pooled": {
-        "median_ms": 190.647,
-        "min_ms": 162.348,
-        "max_ms": 205.403,
+        "median_ms": 119.342,
+        "min_ms": 113.272,
+        "max_ms": 127.537,
         "series_ms": [
-          191.192,
-          169.249,
-          190.647,
-          162.348,
-          205.403,
-          196.698,
-          182.218
+          114.932,
+          113.272,
+          122.884,
+          121.579,
+          127.537,
+          117.325,
+          119.342
         ]
       },
       "par_pooled": {
-        "median_ms": 103.444,
-        "min_ms": 90.397,
-        "max_ms": 108.237,
+        "median_ms": 71.36,
+        "min_ms": 70.793,
+        "max_ms": 85.756,
         "series_ms": [
-          106.382,
-          90.397,
-          93.609,
-          103.444,
-          94.063,
-          108.237,
-          107.634
+          85.756,
+          77.644,
+          71.004,
+          70.933,
+          72.916,
+          70.793,
+          71.36
         ]
       },
       "warm_hit": {
-        "median_ms": 0.332,
-        "min_ms": 0.302,
-        "max_ms": 1.358,
+        "median_ms": 0.303,
+        "min_ms": 0.297,
+        "max_ms": 0.331,
         "series_ms": [
-          0.302,
-          0.4,
-          0.332,
-          0.321,
-          0.386,
-          1.358,
-          0.315
+          0.297,
+          0.297,
+          0.313,
+          0.3,
+          0.327,
+          0.331,
+          0.303
         ]
       },
       "leaf_edit": {
-        "median_ms": 49.155,
-        "min_ms": 40.517,
-        "max_ms": 61.801,
+        "median_ms": 34.488,
+        "min_ms": 33.145,
+        "max_ms": 37.885,
         "series_ms": [
-          50.88,
-          49.155,
-          61.801,
-          43.669,
-          40.789,
-          54.472,
-          40.517
+          34.488,
+          34.69,
+          33.852,
+          37.885,
+          33.524,
+          35.099,
+          33.145
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 8.699,
-        "min_ms": 7.718,
-        "max_ms": 9.397,
+        "median_ms": 4.777,
+        "min_ms": 4.637,
+        "max_ms": 5.152,
         "series_ms": [
-          8.699,
-          9.119,
-          9.188,
-          7.718,
-          8.015,
-          9.397,
-          7.917
+          4.909,
+          4.955,
+          5.152,
+          4.665,
+          4.637,
+          4.777,
+          4.748
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.788,
-        "min_ms": 0.653,
-        "max_ms": 1.503,
+        "median_ms": 0.639,
+        "min_ms": 0.615,
+        "max_ms": 0.931,
         "series_ms": [
-          0.667,
-          0.653,
-          1.503,
-          0.713,
-          1.208,
-          1.103,
-          0.788
+          0.615,
+          0.639,
+          0.681,
+          0.925,
+          0.634,
+          0.637,
+          0.931
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.88,
-      "speedup_seq_pooled": 1.27,
-      "speedup_par_pooled": 2.34,
-      "speedup_leaf_vs_cold": 4.93,
+      "speedup_par_fresh": 1.91,
+      "speedup_seq_pooled": 1.5,
+      "speedup_par_pooled": 2.51,
+      "speedup_leaf_vs_cold": 5.2,
       "pool_spawns": 7,
       "pool_reuses": 63
     },
@@ -881,104 +881,104 @@
       "alt_description": "Frame 24 (90 deg open) of the verified two-part hinge: slate baseplate with four bolt bores and clevis ears holding an upright copper arm.",
       "hero": {
         "file": "w07_hero.png",
-        "bytes": 221932,
-        "sha256_16": "34bfdb96d4b97095"
+        "bytes": 221775,
+        "sha256_16": "454de8b6c1241276"
       },
       "plan_only_new_ms": null,
       "plan_only_cached_ms": null,
       "seq_cold": {
-        "median_ms": 197.889,
-        "min_ms": 195.751,
-        "max_ms": 248.035,
+        "median_ms": 162.904,
+        "min_ms": 159.981,
+        "max_ms": 165.483,
         "series_ms": [
-          197.889,
-          196.552,
-          195.751,
-          196.883,
-          204.069,
-          227.376,
-          248.035
+          161.519,
+          162.904,
+          163.4,
+          165.483,
+          159.981,
+          161.717,
+          164.56
         ]
       },
       "par_fresh": {
-        "median_ms": 257.093,
-        "min_ms": 202.596,
-        "max_ms": 386.415,
+        "median_ms": 137.129,
+        "min_ms": 134.344,
+        "max_ms": 146.681,
         "series_ms": [
-          202.596,
-          203.24,
-          324.328,
-          386.415,
-          226.143,
-          270.749,
-          257.093
+          138.672,
+          146.681,
+          140.275,
+          137.129,
+          134.995,
+          134.344,
+          136.359
         ]
       },
       "seq_pooled": {
-        "median_ms": 184.315,
-        "min_ms": 180.306,
-        "max_ms": 194.753,
+        "median_ms": 143.74,
+        "min_ms": 140.666,
+        "max_ms": 159.881,
         "series_ms": [
-          194.201,
-          194.753,
-          189.941,
-          181.082,
-          180.306,
-          182.166,
-          184.315
+          143.74,
+          142.59,
+          146.465,
+          140.666,
+          141.563,
+          159.881,
+          158.033
         ]
       },
       "par_pooled": {
-        "median_ms": 188.359,
-        "min_ms": 173.697,
-        "max_ms": 256.457,
+        "median_ms": 150.473,
+        "min_ms": 133.03,
+        "max_ms": 268.834,
         "series_ms": [
-          188.359,
-          175.581,
-          179.059,
-          173.697,
-          256.457,
-          195.907,
-          243.05
+          137.822,
+          163.092,
+          133.03,
+          162.394,
+          268.834,
+          140.324,
+          150.473
         ]
       },
       "warm_hit": {
-        "median_ms": 1.546,
-        "min_ms": 1.423,
-        "max_ms": 1.923,
+        "median_ms": 0.741,
+        "min_ms": 0.724,
+        "max_ms": 0.825,
         "series_ms": [
-          1.546,
-          1.481,
-          1.447,
-          1.423,
-          1.838,
-          1.645,
-          1.923
+          0.739,
+          0.762,
+          0.741,
+          0.814,
+          0.737,
+          0.724,
+          0.825
         ]
       },
       "leaf_edit": {
-        "median_ms": 102.965,
-        "min_ms": 95.75,
-        "max_ms": 143.444,
+        "median_ms": 64.394,
+        "min_ms": 54.277,
+        "max_ms": 110.756,
         "series_ms": [
-          100.031,
-          98.505,
-          95.75,
-          102.965,
-          122.496,
-          119.103,
-          143.444
+          64.394,
+          70.082,
+          54.277,
+          60.134,
+          110.756,
+          63.766,
+          70.914
         ],
         "ran_nodes": 3
       },
       "early_cutoff": null,
       "cas_revert": null,
-      "speedup_par_fresh": 0.77,
-      "speedup_seq_pooled": 1.07,
-      "speedup_par_pooled": 1.05,
-      "speedup_leaf_vs_cold": 1.92,
-      "pool_spawns": 0,
-      "pool_reuses": 0
+      "speedup_par_fresh": 1.19,
+      "speedup_seq_pooled": 1.13,
+      "speedup_par_pooled": 1.08,
+      "speedup_leaf_vs_cold": 2.53,
+      "pool_spawns": 6,
+      "pool_reuses": 63
     },
     {
       "id": "W08",
@@ -1000,127 +1000,127 @@
         "bytes": 338658,
         "sha256_16": "701dfa652a6185fb"
       },
-      "plan_only_new_ms": 0.384,
-      "plan_only_cached_ms": 0.158,
+      "plan_only_new_ms": 0.373,
+      "plan_only_cached_ms": 0.165,
       "seq_cold": {
-        "median_ms": 277.733,
-        "min_ms": 258.964,
-        "max_ms": 314.645,
+        "median_ms": 264.842,
+        "min_ms": 243.928,
+        "max_ms": 282.412,
         "series_ms": [
-          314.462,
-          277.733,
-          314.645,
-          274.299,
-          294.059,
-          274.841,
-          258.964
+          248.077,
+          282.412,
+          275.17,
+          264.842,
+          258.961,
+          243.928,
+          265.039
         ]
       },
       "par_fresh": {
-        "median_ms": 204.278,
-        "min_ms": 197.823,
-        "max_ms": 255.881,
+        "median_ms": 177.318,
+        "min_ms": 173.664,
+        "max_ms": 204.312,
         "series_ms": [
-          197.823,
-          199.864,
-          204.278,
-          255.881,
-          250.192,
-          233.229,
-          202.313
+          174.435,
+          177.318,
+          177.058,
+          204.312,
+          200.099,
+          188.983,
+          173.664
         ]
       },
       "seq_pooled": {
-        "median_ms": 264.354,
-        "min_ms": 236.768,
-        "max_ms": 289.675,
+        "median_ms": 224.892,
+        "min_ms": 209.583,
+        "max_ms": 246.126,
         "series_ms": [
-          244.285,
-          255.175,
-          236.768,
-          273.313,
-          272.296,
-          289.675,
-          264.354
+          229.795,
+          224.892,
+          229.181,
+          246.126,
+          220.065,
+          209.583,
+          211.743
         ]
       },
       "par_pooled": {
-        "median_ms": 186.866,
-        "min_ms": 169.572,
-        "max_ms": 246.065,
+        "median_ms": 157.911,
+        "min_ms": 151.743,
+        "max_ms": 174.283,
         "series_ms": [
-          177.195,
-          246.065,
-          221.165,
-          187.731,
-          184.196,
-          186.866,
-          169.572
+          158.937,
+          157.911,
+          157.849,
+          154.3,
+          151.743,
+          174.283,
+          166.23
         ]
       },
       "warm_hit": {
         "median_ms": 0.215,
-        "min_ms": 0.209,
-        "max_ms": 0.292,
+        "min_ms": 0.193,
+        "max_ms": 0.245,
         "series_ms": [
-          0.249,
-          0.242,
-          0.292,
-          0.21,
-          0.215,
-          0.212,
-          0.209
+          0.203,
+          0.216,
+          0.231,
+          0.208,
+          0.245,
+          0.193,
+          0.215
         ]
       },
       "leaf_edit": {
-        "median_ms": 79.0,
-        "min_ms": 75.294,
-        "max_ms": 104.978,
+        "median_ms": 69.491,
+        "min_ms": 67.618,
+        "max_ms": 75.825,
         "series_ms": [
-          79.0,
-          104.978,
-          104.215,
-          78.678,
-          83.0,
-          76.86,
-          75.294
+          75.825,
+          68.568,
+          67.618,
+          67.93,
+          69.491,
+          74.375,
+          71.405
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 1.677,
-        "min_ms": 1.523,
-        "max_ms": 5.602,
+        "median_ms": 1.515,
+        "min_ms": 1.386,
+        "max_ms": 2.282,
         "series_ms": [
-          1.677,
-          4.889,
-          5.602,
-          1.523,
-          1.581,
-          1.681,
-          1.661
+          2.282,
+          1.783,
+          1.515,
+          1.386,
+          1.492,
+          1.775,
+          1.47
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.542,
-        "min_ms": 0.449,
-        "max_ms": 1.276,
+        "median_ms": 0.438,
+        "min_ms": 0.378,
+        "max_ms": 1.126,
         "series_ms": [
-          0.61,
-          1.276,
-          0.657,
-          0.496,
-          0.542,
-          0.449,
-          0.503
+          0.452,
+          0.378,
+          0.429,
+          0.438,
+          0.82,
+          1.126,
+          0.404
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.36,
-      "speedup_seq_pooled": 1.05,
-      "speedup_par_pooled": 1.49,
-      "speedup_leaf_vs_cold": 3.52,
+      "speedup_par_fresh": 1.49,
+      "speedup_seq_pooled": 1.18,
+      "speedup_par_pooled": 1.68,
+      "speedup_leaf_vs_cold": 3.81,
       "pool_spawns": 4,
       "pool_reuses": 42
     },
@@ -1143,130 +1143,130 @@
       "alt_description": "Travertine courtyard planter ring and bronze arc bench enclosing a Rootcause Japanese maple beside a bronze oak sculpture converted from a BoneDry wind rig.",
       "hero": {
         "file": "w09_hero.png",
-        "bytes": 204612,
-        "sha256_16": "5a91019d5139ada3"
+        "bytes": 204625,
+        "sha256_16": "25c7dc8519fc72e8"
       },
-      "plan_only_new_ms": 0.408,
-      "plan_only_cached_ms": 0.217,
+      "plan_only_new_ms": 0.421,
+      "plan_only_cached_ms": 0.227,
       "seq_cold": {
-        "median_ms": 220.219,
-        "min_ms": 190.565,
-        "max_ms": 260.406,
+        "median_ms": 214.53,
+        "min_ms": 191.399,
+        "max_ms": 275.954,
         "series_ms": [
-          195.226,
-          230.034,
-          220.219,
-          196.661,
-          260.406,
-          227.077,
-          190.565
+          218.451,
+          214.53,
+          217.444,
+          200.654,
+          275.954,
+          192.659,
+          191.399
         ]
       },
       "par_fresh": {
-        "median_ms": 145.275,
-        "min_ms": 132.333,
-        "max_ms": 149.672,
+        "median_ms": 142.361,
+        "min_ms": 136.722,
+        "max_ms": 161.963,
         "series_ms": [
-          145.275,
-          147.773,
-          134.104,
-          149.463,
-          149.672,
-          136.498,
-          132.333
+          139.748,
+          145.116,
+          161.963,
+          143.489,
+          138.315,
+          136.722,
+          142.361
         ]
       },
       "seq_pooled": {
-        "median_ms": 158.289,
-        "min_ms": 154.479,
-        "max_ms": 166.803,
+        "median_ms": 155.172,
+        "min_ms": 143.883,
+        "max_ms": 222.155,
         "series_ms": [
-          158.289,
-          160.74,
-          154.479,
-          161.642,
-          166.803,
-          156.089,
-          156.238
+          155.172,
+          145.871,
+          157.217,
+          222.155,
+          168.524,
+          144.92,
+          143.883
         ]
       },
       "par_pooled": {
-        "median_ms": 111.752,
-        "min_ms": 106.465,
-        "max_ms": 117.907,
+        "median_ms": 114.154,
+        "min_ms": 109.048,
+        "max_ms": 120.129,
         "series_ms": [
-          117.907,
-          116.249,
-          111.354,
-          114.785,
-          111.752,
-          110.142,
-          106.465
+          115.056,
+          112.82,
+          113.71,
+          115.472,
+          120.129,
+          114.154,
+          109.048
         ]
       },
       "warm_hit": {
-        "median_ms": 0.303,
-        "min_ms": 0.281,
-        "max_ms": 0.83,
+        "median_ms": 0.325,
+        "min_ms": 0.275,
+        "max_ms": 0.653,
         "series_ms": [
-          0.282,
-          0.83,
-          0.281,
-          0.303,
-          0.305,
-          0.301,
-          0.381
+          0.275,
+          0.3,
+          0.428,
+          0.325,
+          0.323,
+          0.381,
+          0.653
         ]
       },
       "leaf_edit": {
-        "median_ms": 31.954,
-        "min_ms": 29.269,
-        "max_ms": 34.724,
+        "median_ms": 28.302,
+        "min_ms": 26.749,
+        "max_ms": 31.258,
         "series_ms": [
-          32.378,
-          32.345,
-          31.954,
-          34.724,
-          29.346,
-          29.269,
-          30.071
+          26.95,
+          28.119,
+          31.258,
+          28.603,
+          29.424,
+          28.302,
+          26.749
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 12.993,
-        "min_ms": 12.65,
-        "max_ms": 13.92,
+        "median_ms": 14.286,
+        "min_ms": 13.547,
+        "max_ms": 18.147,
         "series_ms": [
-          12.686,
-          13.515,
-          12.65,
-          13.92,
-          12.933,
-          12.993,
-          13.422
+          14.658,
+          14.286,
+          13.854,
+          13.779,
+          14.291,
+          18.147,
+          13.547
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.587,
-        "min_ms": 0.515,
-        "max_ms": 0.631,
+        "median_ms": 0.617,
+        "min_ms": 0.546,
+        "max_ms": 0.773,
         "series_ms": [
-          0.621,
-          0.516,
-          0.613,
-          0.56,
-          0.515,
-          0.631,
-          0.587
+          0.586,
+          0.736,
+          0.617,
+          0.546,
+          0.653,
+          0.612,
+          0.773
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.52,
-      "speedup_seq_pooled": 1.39,
-      "speedup_par_pooled": 1.97,
-      "speedup_leaf_vs_cold": 6.89,
+      "speedup_par_fresh": 1.51,
+      "speedup_seq_pooled": 1.38,
+      "speedup_par_pooled": 1.88,
+      "speedup_leaf_vs_cold": 7.58,
       "pool_spawns": 5,
       "pool_reuses": 57
     },
@@ -1290,130 +1290,130 @@
       "alt_description": "Brushed-steel chronometer case with rose-gold crown, extruded Clipen gold movement plate, G2 bridge and ruby jewels.",
       "hero": {
         "file": "w10_hero.png",
-        "bytes": 228247,
-        "sha256_16": "e63337697fafcaff"
+        "bytes": 228281,
+        "sha256_16": "8ceef06df81c7e93"
       },
-      "plan_only_new_ms": 0.508,
-      "plan_only_cached_ms": 0.242,
+      "plan_only_new_ms": 0.533,
+      "plan_only_cached_ms": 0.245,
       "seq_cold": {
-        "median_ms": 472.165,
-        "min_ms": 462.886,
-        "max_ms": 480.273,
+        "median_ms": 494.75,
+        "min_ms": 456.075,
+        "max_ms": 554.455,
         "series_ms": [
-          478.261,
-          480.273,
-          464.59,
-          464.832,
-          462.886,
-          474.334,
-          472.165
+          458.928,
+          456.075,
+          554.455,
+          481.035,
+          509.953,
+          494.75,
+          499.342
         ]
       },
       "par_fresh": {
-        "median_ms": 295.508,
-        "min_ms": 289.154,
-        "max_ms": 301.08,
+        "median_ms": 282.011,
+        "min_ms": 272.579,
+        "max_ms": 298.957,
         "series_ms": [
-          292.631,
-          289.154,
-          295.005,
-          295.508,
-          297.158,
-          299.762,
-          301.08
+          274.803,
+          282.977,
+          273.175,
+          272.579,
+          293.598,
+          298.957,
+          282.011
         ]
       },
       "seq_pooled": {
-        "median_ms": 456.921,
-        "min_ms": 410.693,
-        "max_ms": 601.705,
+        "median_ms": 401.753,
+        "min_ms": 382.444,
+        "max_ms": 462.621,
         "series_ms": [
-          428.19,
-          432.585,
-          410.693,
-          561.529,
-          504.849,
-          601.705,
-          456.921
+          462.621,
+          388.922,
+          448.129,
+          433.12,
+          396.361,
+          401.753,
+          382.444
         ]
       },
       "par_pooled": {
-        "median_ms": 281.574,
-        "min_ms": 268.027,
-        "max_ms": 317.203,
+        "median_ms": 276.219,
+        "min_ms": 235.427,
+        "max_ms": 358.253,
         "series_ms": [
-          300.724,
-          317.203,
-          268.027,
-          281.574,
-          283.989,
-          273.965,
-          280.108
+          276.219,
+          291.832,
+          324.946,
+          252.92,
+          235.427,
+          238.911,
+          358.253
         ]
       },
       "warm_hit": {
-        "median_ms": 0.407,
+        "median_ms": 0.413,
         "min_ms": 0.391,
-        "max_ms": 0.43,
+        "max_ms": 0.478,
         "series_ms": [
-          0.43,
           0.396,
-          0.407,
           0.391,
-          0.412,
-          0.391,
-          0.414
+          0.446,
+          0.417,
+          0.406,
+          0.478,
+          0.413
         ]
       },
       "leaf_edit": {
-        "median_ms": 46.606,
-        "min_ms": 44.283,
-        "max_ms": 52.634,
+        "median_ms": 42.3,
+        "min_ms": 39.731,
+        "max_ms": 50.092,
         "series_ms": [
-          46.606,
-          48.717,
-          46.933,
-          44.283,
-          44.877,
-          45.94,
-          52.634
+          48.306,
+          42.3,
+          40.264,
+          39.731,
+          43.524,
+          39.769,
+          50.092
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 10.21,
-        "min_ms": 9.733,
-        "max_ms": 12.231,
+        "median_ms": 9.386,
+        "min_ms": 8.72,
+        "max_ms": 11.276,
         "series_ms": [
-          10.689,
-          9.733,
-          10.21,
-          10.059,
-          10.538,
-          10.028,
-          12.231
+          11.276,
+          9.386,
+          9.645,
+          8.72,
+          8.778,
+          8.925,
+          10.251
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 0.902,
-        "min_ms": 0.85,
-        "max_ms": 9.182,
+        "median_ms": 0.903,
+        "min_ms": 0.835,
+        "max_ms": 1.028,
         "series_ms": [
-          9.182,
-          0.85,
-          1.118,
-          0.947,
-          0.85,
-          0.88,
-          0.902
+          0.903,
+          1.028,
+          0.835,
+          0.875,
+          0.926,
+          0.837,
+          0.93
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 1.6,
-      "speedup_seq_pooled": 1.03,
-      "speedup_par_pooled": 1.68,
-      "speedup_leaf_vs_cold": 10.13,
+      "speedup_par_fresh": 1.75,
+      "speedup_seq_pooled": 1.23,
+      "speedup_par_pooled": 1.79,
+      "speedup_leaf_vs_cold": 11.7,
       "pool_spawns": 7,
       "pool_reuses": 79
     },
@@ -1435,130 +1435,130 @@
       "alt_description": "Isometric layout of a 16-node modular rover kit: slate chassis, dual cobalt servos, rubber wheel, copper lidar turret, emerald battery and extruded Clipen plates.",
       "hero": {
         "file": "w11_hero.png",
-        "bytes": 220911,
-        "sha256_16": "58abcd9b62d447d9"
+        "bytes": 221496,
+        "sha256_16": "2780e5af42dd427a"
       },
-      "plan_only_new_ms": 0.794,
-      "plan_only_cached_ms": 0.303,
+      "plan_only_new_ms": 0.787,
+      "plan_only_cached_ms": 0.323,
       "seq_cold": {
-        "median_ms": 262.237,
-        "min_ms": 256.182,
-        "max_ms": 270.052,
+        "median_ms": 266.571,
+        "min_ms": 236.71,
+        "max_ms": 406.282,
         "series_ms": [
-          270.052,
-          262.237,
-          268.605,
-          264.391,
-          259.9,
-          256.182,
-          260.83
+          244.284,
+          290.385,
+          406.282,
+          333.149,
+          266.571,
+          236.71,
+          254.63
         ]
       },
       "par_fresh": {
-        "median_ms": 126.886,
-        "min_ms": 125.03,
-        "max_ms": 129.682,
+        "median_ms": 132.925,
+        "min_ms": 109.522,
+        "max_ms": 160.39,
         "series_ms": [
-          126.776,
-          125.827,
-          125.03,
-          128.663,
-          126.886,
-          127.481,
-          129.682
+          109.522,
+          160.39,
+          146.631,
+          132.925,
+          124.828,
+          125.952,
+          148.491
         ]
       },
       "seq_pooled": {
-        "median_ms": 161.701,
-        "min_ms": 158.343,
-        "max_ms": 169.795,
+        "median_ms": 142.986,
+        "min_ms": 138.843,
+        "max_ms": 155.052,
         "series_ms": [
-          162.019,
-          159.756,
-          166.754,
-          161.701,
-          158.343,
-          159.36,
-          169.795
+          142.986,
+          142.802,
+          139.658,
+          155.052,
+          144.971,
+          138.843,
+          146.552
         ]
       },
       "par_pooled": {
-        "median_ms": 96.198,
-        "min_ms": 91.503,
-        "max_ms": 111.72,
+        "median_ms": 83.464,
+        "min_ms": 77.647,
+        "max_ms": 97.919,
         "series_ms": [
-          111.72,
-          96.198,
-          99.465,
-          91.578,
-          91.503,
-          99.423,
-          93.418
+          77.828,
+          84.142,
+          77.647,
+          78.913,
+          83.464,
+          97.919,
+          89.309
         ]
       },
       "warm_hit": {
-        "median_ms": 0.675,
+        "median_ms": 0.692,
         "min_ms": 0.651,
-        "max_ms": 0.777,
+        "max_ms": 0.722,
         "series_ms": [
-          0.687,
-          0.667,
-          0.657,
-          0.675,
-          0.702,
-          0.651,
-          0.777
+          0.692,
+          0.707,
+          0.7,
+          0.722,
+          0.665,
+          0.673,
+          0.651
         ]
       },
       "leaf_edit": {
-        "median_ms": 32.51,
-        "min_ms": 30.868,
-        "max_ms": 33.624,
+        "median_ms": 29.318,
+        "min_ms": 28.47,
+        "max_ms": 39.772,
         "series_ms": [
-          30.868,
-          32.495,
-          32.597,
-          31.349,
-          32.51,
-          33.624,
-          33.146
+          28.646,
+          28.778,
+          39.772,
+          28.47,
+          29.318,
+          31.425,
+          35.688
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 3.932,
-        "min_ms": 3.597,
-        "max_ms": 3.989,
+        "median_ms": 3.092,
+        "min_ms": 2.894,
+        "max_ms": 5.853,
         "series_ms": [
-          3.877,
-          3.836,
-          3.597,
-          3.977,
-          3.932,
-          3.989,
-          3.971
+          3.092,
+          3.08,
+          3.329,
+          2.898,
+          2.894,
+          3.195,
+          5.853
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 1.354,
-        "min_ms": 1.309,
-        "max_ms": 1.562,
+        "median_ms": 1.421,
+        "min_ms": 1.27,
+        "max_ms": 2.627,
         "series_ms": [
-          1.309,
-          1.35,
-          1.504,
-          1.354,
-          1.366,
-          1.34,
-          1.562
+          1.888,
+          1.27,
+          2.627,
+          1.421,
+          1.358,
+          1.378,
+          1.679
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 2.07,
-      "speedup_seq_pooled": 1.62,
-      "speedup_par_pooled": 2.73,
-      "speedup_leaf_vs_cold": 8.07,
+      "speedup_par_fresh": 2.01,
+      "speedup_seq_pooled": 1.86,
+      "speedup_par_pooled": 3.19,
+      "speedup_leaf_vs_cold": 9.09,
       "pool_spawns": 14,
       "pool_reuses": 128
     },
@@ -1582,130 +1582,130 @@
       "alt_description": "24-node industrial pump skid: blue volute, bronze impeller, slate motor, copper riser, amber safety arch and three extruded Clipen flange/gasket/badge parts on a steel deck.",
       "hero": {
         "file": "w12_hero.png",
-        "bytes": 267082,
-        "sha256_16": "6e4b6227b51cf218"
+        "bytes": 267018,
+        "sha256_16": "36a90a685c550eee"
       },
-      "plan_only_new_ms": 1.228,
-      "plan_only_cached_ms": 0.422,
+      "plan_only_new_ms": 1.091,
+      "plan_only_cached_ms": 0.394,
       "seq_cold": {
-        "median_ms": 609.585,
-        "min_ms": 590.795,
-        "max_ms": 710.132,
+        "median_ms": 586.65,
+        "min_ms": 555.173,
+        "max_ms": 925.684,
         "series_ms": [
-          609.585,
-          590.795,
-          593.424,
-          710.132,
-          625.576,
-          608.608,
-          611.094
+          925.684,
+          575.024,
+          569.765,
+          594.658,
+          588.388,
+          586.65,
+          555.173
         ]
       },
       "par_fresh": {
-        "median_ms": 278.054,
-        "min_ms": 259.961,
-        "max_ms": 307.317,
+        "median_ms": 272.916,
+        "min_ms": 213.383,
+        "max_ms": 381.346,
         "series_ms": [
-          284.695,
-          261.397,
-          266.073,
-          279.066,
-          259.961,
-          307.317,
-          278.054
+          272.916,
+          216.108,
+          220.335,
+          328.043,
+          381.346,
+          272.967,
+          213.383
         ]
       },
       "seq_pooled": {
-        "median_ms": 429.525,
-        "min_ms": 417.642,
-        "max_ms": 531.844,
+        "median_ms": 414.17,
+        "min_ms": 407.304,
+        "max_ms": 422.942,
         "series_ms": [
-          417.642,
-          429.525,
-          531.844,
-          447.48,
-          424.878,
-          420.486,
-          432.646
+          407.304,
+          410.923,
+          413.346,
+          422.942,
+          420.848,
+          422.517,
+          414.17
         ]
       },
       "par_pooled": {
-        "median_ms": 228.997,
-        "min_ms": 197.189,
-        "max_ms": 301.921,
+        "median_ms": 189.46,
+        "min_ms": 175.629,
+        "max_ms": 303.256,
         "series_ms": [
-          274.538,
-          301.921,
-          252.202,
-          209.343,
-          228.997,
-          218.512,
-          197.189
+          179.974,
+          179.815,
+          175.629,
+          189.46,
+          216.81,
+          232.21,
+          303.256
         ]
       },
       "warm_hit": {
-        "median_ms": 1.072,
-        "min_ms": 0.988,
-        "max_ms": 1.698,
+        "median_ms": 0.981,
+        "min_ms": 0.957,
+        "max_ms": 1.923,
         "series_ms": [
-          1.658,
-          1.072,
-          0.988,
-          1.698,
-          0.994,
-          1.035,
-          1.103
+          1.923,
+          0.981,
+          0.971,
+          1.132,
+          0.964,
+          0.996,
+          0.957
         ]
       },
       "leaf_edit": {
-        "median_ms": 45.359,
-        "min_ms": 42.314,
-        "max_ms": 91.309,
+        "median_ms": 43.099,
+        "min_ms": 40.664,
+        "max_ms": 53.087,
         "series_ms": [
-          46.866,
-          91.309,
-          42.314,
-          45.359,
-          60.877,
-          44.932,
-          45.086
+          42.288,
+          41.241,
+          40.664,
+          43.099,
+          48.346,
+          46.392,
+          53.087
         ],
         "ran_nodes": 1
       },
       "early_cutoff": {
-        "median_ms": 4.898,
-        "min_ms": 4.197,
-        "max_ms": 46.347,
+        "median_ms": 4.313,
+        "min_ms": 4.137,
+        "max_ms": 5.32,
         "series_ms": [
-          4.833,
-          46.347,
-          5.257,
-          4.197,
-          8.969,
-          4.898,
-          4.673
+          4.313,
+          4.137,
+          4.309,
+          4.176,
+          4.51,
+          5.32,
+          4.962
         ],
         "ran_nodes": 1
       },
       "cas_revert": {
-        "median_ms": 2.004,
-        "min_ms": 1.858,
-        "max_ms": 4.038,
+        "median_ms": 1.996,
+        "min_ms": 1.765,
+        "max_ms": 2.739,
         "series_ms": [
-          1.97,
-          4.038,
-          2.109,
-          1.995,
-          1.858,
-          2.123,
-          2.004
+          1.965,
+          1.996,
+          1.765,
+          2.258,
+          2.301,
+          2.739,
+          1.883
         ],
         "ran_nodes": 0
       },
-      "speedup_par_fresh": 2.19,
+      "speedup_par_fresh": 2.15,
       "speedup_seq_pooled": 1.42,
-      "speedup_par_pooled": 2.66,
-      "speedup_leaf_vs_cold": 13.44,
+      "speedup_par_pooled": 3.1,
+      "speedup_leaf_vs_cold": 13.61,
       "pool_spawns": 20,
       "pool_reuses": 186
     }
@@ -1714,68 +1714,68 @@
     {
       "slug": "01_sculta_cad",
       "png": "01_sculta_cad.png",
-      "sha256": "6ef27a29cfe49c5a",
-      "bytes": 30588,
+      "sha256": "ef15b00ea9f37525",
+      "bytes": 30561,
       "label": "01 \u00b7 Sculta CAD (scene=true)",
       "reading": "2 watertight parts \u00b7 0 booleans leaked",
       "alt": "Four-view Sculta studio sheet of the unrigged two-part hinge: dark-slate bolted baseplate with clevis ears and copper arm horizontal at 0 deg.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     },
     {
       "slug": "02_hullyeah_baked",
       "png": "02_hullyeah_baked.png",
-      "sha256": "1c1d69f3eae51609",
-      "bytes": 78393,
+      "sha256": "5789461388d5fc21",
+      "bytes": 74527,
       "label": "02 \u00b7 Hullyeah UV + ORM + UCX_*",
       "reading": "3 PBR maps \u00b7 per-part hulls",
       "alt": "Hullyeah conditioning preview showing the UV-packed, ORM-baked hinge mesh and convex collision hulls attached per rigid link.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     },
     {
       "slug": "03_jolteon_f00",
       "png": "03_jolteon_f00.png",
-      "sha256": "1ef9daa5018db33e",
-      "bytes": 211083,
+      "sha256": "2e2b369d0751fbdb",
+      "bytes": 210215,
       "label": "03 \u00b7 Jolteon frame 0 (0 deg)",
       "reading": "az 32 \u00b7 25/25 samples verified",
       "alt": "Jolteon 480x480 studio keyframe 0 (0 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     },
     {
       "slug": "04_jolteon_f12",
       "png": "04_jolteon_f12.png",
-      "sha256": "f43b8f5f4c49378a",
-      "bytes": 212867,
+      "sha256": "909093cf8bd4e85d",
+      "bytes": 212626,
       "label": "04 \u00b7 Jolteon frame 12 (45 deg)",
       "reading": "az 32 \u00b7 25/25 samples verified",
       "alt": "Jolteon 480x480 studio keyframe 12 (45 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     },
     {
       "slug": "05_jolteon_f24",
       "png": "05_jolteon_f24.png",
-      "sha256": "34bfdb96d4b97095",
-      "bytes": 221932,
+      "sha256": "454de8b6c1241276",
+      "bytes": 221775,
       "label": "05 \u00b7 Jolteon frame 24 (90 deg)",
       "reading": "az 32 \u00b7 25/25 samples verified",
       "alt": "Jolteon 480x480 studio keyframe 24 (90 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     },
     {
       "slug": "06_rev2_orbit",
       "png": "06_rev2_orbit.png",
-      "sha256": "b0cb3693e3195e81",
-      "bytes": 216330,
+      "sha256": "cd01e0d433207fed",
+      "bytes": 216077,
       "label": "06 \u00b7 Rev 2 orbit (az \u221242, frame 24)",
-      "reading": "46.7 ms \u00b7 Sculta/Hullyeah/BoneDry cached",
+      "reading": "31.0 ms \u00b7 Sculta/Hullyeah/BoneDry cached",
       "alt": "Revision 2 incremental camera orbit to azimuth -42 deg at frame 24 (90 deg open), reusing the cached CAD, UV/ORM maps and 25-frame animation clip without re-running upstream engines.",
-      "r1_total_ms": 240.09,
-      "r2_orbit_ms": 46.72
+      "r1_total_ms": 140.91,
+      "r2_orbit_ms": 30.98
     }
   ]
 }

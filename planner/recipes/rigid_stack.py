@@ -302,53 +302,65 @@ class Request:
             raise ValueError(f"supply {field} source for this goal")
         return self.sources[field]
 
+    def _checkout_or_client(self, engine: str):
+        from contextlib import contextmanager
+
+        pool = getattr(self.stack, "pool", None)
+        if pool is not None:
+            return pool.checkout(engine)
+
+        @contextmanager
+        def _singleton():
+            client = self.stack.client(engine)
+            client.call("tx", **({"op": "reset"} if canonical_engine(engine) == "rootcause" else {"action": "reset"}))
+            yield client
+
+        return _singleton()
+
     def make_cad(self) -> None:
         geometry = self.source("geometry")
-        engine = self.stack.client("sculta")
         path = self.path("cad.glb")
-        engine.call("tx", action="reset")
-        engine.call("eval", code=geometry, scene=True, strict=True, out=[path])
-        if not (self.stack.directory / path).is_file():
-            engine.call("export", scene=True, path=path)
+        with self._checkout_or_client("sculta") as engine:
+            engine.call("eval", code=geometry, scene=True, strict=True, out=[path])
+            if not (self.stack.directory / path).is_file():
+                engine.call("export", scene=True, path=path)
         self.files["cad"] = path
 
     def make_visual(self) -> None:
         path = self.path("visual.glb")
-        engine = self.stack.client("hullyeah")
-        engine.call("tx", action="reset")
         condition = self.sources.get("preferred_condition", CONDITION)
         if not condition.lstrip().startswith("|"):
             raise ConditioningError("conditioning preference must start with a Hullyeah pipe")
-        try:
-            engine.call("eval", code=f'asset = load("{self.files["cad"]}") {condition}', strict=True)
-        except ValueError as error:
-            raise ConditioningError(str(error)) from error
-        engine.call("export", path=path)
+        with self._checkout_or_client("hullyeah") as engine:
+            try:
+                engine.call("eval", code=f'asset = load("{self.files["cad"]}") {condition}', strict=True)
+            except ValueError as error:
+                raise ConditioningError(str(error)) from error
+            engine.call("export", path=path)
         self.files["visual"] = path
 
     def make_animated(self) -> None:
         motion_source = self.source("motion")
         motion, output = self.path("motion.glb"), self.path("animated.glb")
-        engine = self.stack.client("bonedry")
-        engine.call("tx", action="reset")
-        engine.call(
-            "eval",
-            code=f'assembly = load("{self.files["visual"]}")\n{motion_source}',
-            strict=True,
-            out=[motion],
-        )
+        with self._checkout_or_client("bonedry") as engine:
+            engine.call(
+                "eval",
+                code=f'assembly = load("{self.files["visual"]}")\n{motion_source}',
+                strict=True,
+                out=[motion],
+            )
         root = self.stack.directory
         self.clip = bind_clip(root / self.files["visual"], root / motion, root / output)
         published = dict(self.files, motion=motion, animated=output)
         self.checks = verify_asset(root, published)
+        self.stack.verified_cache[(published["cad"], output)] = self.checks
         self.files.update(published)
 
     def make_world(self) -> None:
         world_source = self.source("world_source")
         folder = self.ensure_folder()
-        engine = self.stack.client("rootcause")
-        engine.call("tx", op="reset")
-        engine.call("eval", script=world_source, out=["glb"], out_dir=str(folder))
+        with self._checkout_or_client("rootcause") as engine:
+            engine.call("eval", script=world_source, out=["glb"], out_dir=str(folder))
         candidates = list(folder.rglob("world.glb"))
         if len(candidates) != 1:
             raise ValueError("expected one world.glb from RootCause")
@@ -401,6 +413,137 @@ class Request:
         self.stack.preview_cache[cache_key] = path
         return True
 
+    def _render_single_frame_isolated(
+        self,
+        azimuth: float,
+        frame: int,
+        rel_path: str,
+        *,
+        world: str | None,
+        offset: tuple[float, ...],
+    ) -> None:
+        """Render one keyframe in an isolated/pooled Jolteon worker for concurrent fan-out."""
+        tracks, children, _ = self.clip
+        animated = self.files["animated"]
+        scenery = f'import("{world}",as="environment")\n' if world else ""
+        if world and any(offset):
+            scenery += f"world | move({offset[0]},{offset[1]},{offset[2]})\n"
+        code = (
+            scenery
+            + f'import("{animated}",as="stack-visual")\n'
+            + f"{LIGHTS}\n"
+            + f"camera(fov=36) | frame(fill=0.62,az={azimuth},el=25)\n"
+            + pose_code(tracks, children, frame)
+            + '\nrender(engine="fast",res=(480,480),tone="agx")'
+        )
+        pool = getattr(self.stack, "pool", None)
+        if pool is not None:
+            with pool.checkout("jolteon") as engine:
+                log = engine.call("eval", code=code, strict=True)
+                engine.call("export", path=rel_path)
+        else:
+            listener = (
+                None
+                if self.stack.observe is None
+                else (lambda method, params, result: self.stack.observe("jolteon", method, params, result))  # type: ignore[misc]
+            )
+            client = Client(self.stack.registry.command_for("jolteon"), self.stack.directory, listener)
+            try:
+                log = client.call("eval", code=code, strict=True)
+                client.call("export", path=rel_path)
+            finally:
+                client.close()
+        verify_preview(self.stack.directory / rel_path, log)
+
+    def _run_preview_batch(self, goal: str, azimuth: float, frames: list[int]) -> None:
+        if type(azimuth) not in (float, int) or not math.isfinite(azimuth):
+            raise ValueError("expected finite numeric azimuth")
+        _, _, times = self.clip
+        world = self.files["world"] if goal == "scene_preview" else None
+        offset = tuple(float(x) for x in self.sources.get("world_offset", (0, 0, 0))) if world else ()
+        animated = self.files["animated"]
+        refresh = getattr(self, "refresh", False)
+
+        for frame in frames:
+            self.steps += 1
+            if self.steps > 128:
+                raise ValueError("program exceeded 128 operations")
+            if type(frame) is not int or not 0 <= frame < len(times):
+                raise ValueError(f"frame must be in 0..{len(times) - 1}")
+
+        pending: list[tuple[int, tuple[float | int, int, bool], tuple[str, str | None, tuple[float, ...], float, int], str]] = []
+        ordered_keys: list[tuple[float | int, int, bool]] = []
+        cached_paths: dict[tuple[float | int, int, bool], str] = {}
+        reserved = len(self.previews)
+        seen_in_batch: set[tuple[float | int, int, bool]] = set(self.previews.keys())
+        for frame in frames:
+            key = (azimuth, frame, bool(world))
+            if key in seen_in_batch:
+                continue
+            seen_in_batch.add(key)
+            ordered_keys.append(key)
+            cache_key = (animated, world, offset, float(azimuth), frame)
+            if not refresh:
+                cached_rel = self.stack.preview_cache.get(cache_key)
+                if cached_rel and (self.stack.directory / cached_rel).is_file():
+                    cached_paths[key] = cached_rel
+                    continue
+            rel_path = self.path(f"view-{reserved}.png")
+            reserved += 1
+            pending.append((frame, key, cache_key, rel_path))
+
+        if not pending:
+            for key in ordered_keys:
+                self.previews[key] = cached_paths[key]
+            return
+
+        executor = getattr(self.stack, "executor", None)
+        pool = getattr(self.stack, "pool", None)
+        if executor is None and pool is None:
+            for key in ordered_keys:
+                if key in cached_paths:
+                    self.previews[key] = cached_paths[key]
+                else:
+                    if self.make_preview(azimuth, key[1], world=world):
+                        self.built.append(goal)
+            return
+
+        rendered_paths: dict[tuple[float | int, int, bool], str] = {}
+        if len(pending) == 1 or executor is None:
+            for frame, key, cache_key, rel_path in pending:
+                self._render_single_frame_isolated(azimuth, frame, rel_path, world=world, offset=offset)
+                rendered_paths[key] = rel_path
+                self.stack.preview_cache[cache_key] = rel_path
+                self.built.append(goal)
+        else:
+            futures = [
+                executor.submit(
+                    self._render_single_frame_isolated,
+                    azimuth,
+                    frame,
+                    rel_path,
+                    world=world,
+                    offset=offset,
+                )
+                for frame, _, _, rel_path in pending
+            ]
+            first_err: BaseException | None = None
+            for fut in futures:
+                try:
+                    fut.result()
+                except BaseException as exc:
+                    if first_err is None:
+                        first_err = exc
+            if first_err is not None:
+                raise first_err
+            for _, key, cache_key, rel_path in pending:
+                rendered_paths[key] = rel_path
+                self.stack.preview_cache[cache_key] = rel_path
+                self.built.append(goal)
+
+        for key in ordered_keys:
+            self.previews[key] = cached_paths[key] if key in cached_paths else rendered_paths[key]
+
     def plan(self, goals: list[str], azimuth: float | None = None, frames: list[int] | None = None) -> None:
         if not isinstance(goals, list) or not goals or len(goals) > 8:
             raise ValueError("supply 1–8 product goals")
@@ -425,8 +568,7 @@ class Request:
             for dep in DEPENDENCIES[goal]:
                 obtain(dep)
             if goal in ("preview", "scene_preview"):
-                for frame in resolved_frames:
-                    self.run(goal, resolved_azimuth, frame)
+                self._run_preview_batch(goal, resolved_azimuth, resolved_frames)
             else:
                 self.run(goal)
 

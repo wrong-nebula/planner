@@ -80,6 +80,11 @@ class RigidGatewayTest(unittest.TestCase):
         self.assertEqual(partial["ran"], ["preview"])
         self.assertEqual([v["frame"] for v in partial["previews"]], [0, 12, 24])
 
+        # Parallel 5-keyframe orbit fans out across pooled Jolteon workers while preserving frame order
+        five = achieve(revision=4, azimuth=55, frames=[0, 6, 12, 18, 24])
+        self.assertEqual(five["ran"], ["preview"] * 5)
+        self.assertEqual([(v["azimuth"], v["frame"]) for v in five["previews"]], [(55, f) for f in (0, 6, 12, 18, 24)])
+
     def test_scripted_workflow(self) -> None:
         client = self.connect("sdk")
         source = dict(
