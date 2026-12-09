@@ -629,7 +629,10 @@ class ProductPlan:
             return self.cache.external_input_result(Path(input_path(self.inputs[name])))
         with self._recipe_lock:
             self.used_recipe = True
-            self.job.ensure_folder()
+            self.job.refresh = self.refresh
+            if self.refresh:
+                for key in ("cad", "visual", "animated", "motion", "world"):
+                    self.job.files.pop(key, None)
             start = len(self.job.built)
             self.job.plan([name], **options)
             self._ran_recipes.extend(self.job.built[start:])

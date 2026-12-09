@@ -12,7 +12,7 @@ python3 gateway.py --output /tmp/goal-planner
 
 Optional flags:
 - `--max-workers N` — Maximum concurrent DAG nodes (default: `min(8, cpu_count)`).
-- `--pool-size N` — Retained persistent MCP workers per engine (default: `4`; `0` disables pooling).
+- `--pool-size N` — Retained persistent MCP workers per engine (default: match `--max-workers`; `0` disables pooling).
 
 ## Example: Render a Model Across Two Engines
 
@@ -47,4 +47,24 @@ Optional flags:
 ```sh
 python3 -m unittest discover -s tests -v
 python3 bench/bench_planner.py
+python3 bench/bench_workflows.py --rounds 7
 ```
+
+### Graded 12-Workflow Benchmark (`bench/workflows_results.json`)
+
+Measured across 7 scored rounds per configuration at `480×480` render resolution on an 8-core Apple M1 (medians in ms):
+
+| ID | Workflow | Nodes / Waves / Engines | Seq Cold | Parallel + Pooled | Leaf Edit | Early Cutoff | CAS Revert | Warm Hit |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| `W01` | 36-bolt turbine flange | `1 / 1 / 1` | `309.1` | `306.4` (`1.01×`) | `316.3` | — | `0.21` | `0.09` |
+| `W02` | Machined instrument enclosure | `2 / 2 / 2` | `64.9` | `46.0` (`1.41×`) | `38.9` | `6.68` | `0.28` | `0.12` |
+| `W03` | Anodized synthesizer faceplate | `3 / 3 / 3` | `93.6` | `104.3` (`0.90×`) | `40.7` | `12.39` | `0.42` | `0.19` |
+| `W04` | Conditioned valve manifold | `4 / 3 / 3` | `248.1` | `221.5` (`1.12×`) | `38.6` | `27.93` | `0.51` | `0.20` |
+| `W05` | Typed optical turret routing | `4 / 3 / 2` | `278.6` | `66.1` (`4.21×`) | `35.7` | `24.61` | `0.47` | `0.29` |
+| `W06` | 7-node parallel CAD studio | `7 / 2 / 2` | `242.4` | `103.4` (`2.34×`) | `49.2` | `8.70` | `0.79` | `0.33` |
+| `W07` | Verified articulated hinge (`3` frames) | `6 / 4 / 4` | `197.9` | `188.4` (`1.05×`) | `103.0` | — | — | `1.55` |
+| `W08` | Eroded alpine ridge & shelter | `4 / 2 / 3` | `277.7` | `186.9` (`1.49×`) | `79.0` | `1.68` | `0.54` | `0.22` |
+| `W09` | 5-engine botanical courtyard | `6 / 3 / 5` | `220.2` | `111.8` (`1.97×`) | `32.0` | `12.99` | `0.59` | `0.30` |
+| `W10` | All-6-engine chronometer showcase | `9 / 4 / 6` | `472.2` | `281.6` (`1.68×`) | `46.6` | `10.21` | `0.90` | `0.41` |
+| `W11` | 16-node modular robotics kit | `16 / 3 / 4` | `262.2` | `96.2` (`2.73×`) | `32.5` | `3.93` | `1.35` | `0.68` |
+| `W12` | 24-node 6-engine pump pipeline | `24 / 4 / 6` | `609.6` | `229.0` (`2.66×`) | `45.4` | `4.90` | `2.00` | `1.07` |

@@ -66,14 +66,15 @@ class Operations(Stack):
         observe: EngineObserveFn | None = None,
         *,
         max_workers: int | None = None,
-        max_idle_per_engine: int = 4,
+        max_idle_per_engine: int | None = None,
     ) -> None:
         super().__init__(directory, observe)
         workers = max_workers if max_workers is not None else min(8, max(2, os.cpu_count() or 4))
+        idle_cap = workers if max_idle_per_engine is None else max_idle_per_engine
         self.executor: ThreadPoolExecutor | None = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
         self.pool: WorkerPool | None = (
-            WorkerPool(self.directory, self.registry, observe=observe, max_idle_per_engine=max_idle_per_engine)
-            if max_idle_per_engine > 0
+            WorkerPool(self.directory, self.registry, observe=observe, max_idle_per_engine=idle_cap)
+            if idle_cap > 0
             else None
         )
         self.plan_cache = PlanCache()
@@ -295,8 +296,8 @@ def main(prefix: str = "goal-planner-", argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--pool-size",
         type=int,
-        default=4,
-        help="maximum retained persistent MCP workers per engine (0 disables worker pooling)",
+        default=None,
+        help="maximum retained persistent MCP workers per engine (default: match --max-workers; 0 disables pooling)",
     )
     args = parser.parse_args(argv)
     args.output.mkdir(parents=True, exist_ok=True)

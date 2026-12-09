@@ -68,6 +68,18 @@ class RigidGatewayTest(unittest.TestCase):
         self.assertEqual([(v["azimuth"], v["frame"]) for v in edited["previews"]], [(-40, 0), (-40, 24)])
         self.assertEqual(model.read_bytes(), original)
 
+        # Warm repeat of identical (azimuth, frame) previews hits preview_cache with 0 engine calls
+        folders_before = set(Path(edited["directory"]).glob("work-*"))
+        warm = achieve(revision=2, azimuth=-40)
+        self.assertEqual(warm["revision"], 3)
+        self.assertEqual(warm["ran"], [])
+        self.assertEqual(set(Path(warm["directory"]).glob("work-*")), folders_before)
+
+        # Adding one intermediate keyframe renders only the new frame (frame 12)
+        partial = achieve(revision=3, azimuth=-40, frames=[0, 12, 24])
+        self.assertEqual(partial["ran"], ["preview"])
+        self.assertEqual([v["frame"] for v in partial["previews"]], [0, 12, 24])
+
     def test_scripted_workflow(self) -> None:
         client = self.connect("sdk")
         source = dict(

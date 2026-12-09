@@ -101,6 +101,8 @@ class Stack:
         self.logs: dict[str, Any] = {}
         self.clip: Any = None
         self.loaded: Any = None
+        self.preview_cache: dict[tuple[str, str | None, tuple[float, ...], float, int], str] = {}
+        self.verified_cache: dict[tuple[str, str], dict[str, Any]] = {}
 
     def client(self, engine: str) -> Client:
         canon = canonical_engine(engine)
@@ -290,8 +292,10 @@ class Request:
         missing = [dep for dep in DEPENDENCIES[goal] if dep not in self.files]
         if missing:
             raise ValueError(f"{goal} requires {', '.join(missing)}")
-        getattr(self, "make_" + goal)(*args)
-        self.built.append(goal)
+        before_previews = len(self.previews)
+        ran_step = getattr(self, "make_" + goal)(*args)
+        if ran_step is not False and (goal not in ("preview", "scene_preview") or len(self.previews) > before_previews):
+            self.built.append(goal)
 
     def source(self, field: str) -> str:
         if field not in self.sources:
@@ -350,18 +354,27 @@ class Request:
             raise ValueError("expected one world.glb from RootCause")
         self.files["world"] = str(candidates[0].relative_to(self.stack.directory))
 
-    def make_scene_preview(self, azimuth: float, frame: int) -> None:
-        self.make_preview(azimuth, frame, world=self.files["world"])
+    def make_scene_preview(self, azimuth: float, frame: int) -> bool:
+        return self.make_preview(azimuth, frame, world=self.files["world"])
 
-    def make_preview(self, azimuth: float, frame: int, *, world: str | None = None) -> None:
+    def make_preview(self, azimuth: float, frame: int, *, world: str | None = None) -> bool:
         if type(azimuth) not in (float, int) or not math.isfinite(azimuth):
             raise ValueError("expected finite numeric azimuth")
         tracks, children, times = self.clip
         if type(frame) is not int or not 0 <= frame < len(times):
             raise ValueError(f"frame must be in 0..{len(times) - 1}")
-        engine = self.stack.client("jolteon")
         animated = self.files["animated"]
-        offset = tuple(self.sources.get("world_offset", (0, 0, 0))) if world else ()
+        offset = tuple(float(x) for x in self.sources.get("world_offset", (0, 0, 0))) if world else ()
+        key = (azimuth, frame, bool(world))
+        if key in self.previews:
+            return False
+        cache_key = (animated, world, offset, float(azimuth), frame)
+        if not getattr(self, "refresh", False):
+            cached_rel = self.stack.preview_cache.get(cache_key)
+            if cached_rel and (self.stack.directory / cached_rel).is_file():
+                self.previews[key] = cached_rel
+                return False
+        engine = self.stack.client("jolteon")
         if self.stack.loaded != (animated, world, offset):
             engine.call("tx", action="reset")
             scenery = f'import("{world}",as="environment")\n' if world else ""
@@ -374,9 +387,6 @@ class Request:
             )
             engine.call("tx", action="checkpoint", tag="rest")
             self.stack.loaded = (animated, world, offset)
-        key = (azimuth, frame, bool(world))
-        if key in self.previews:
-            return
         engine.call("tx", action="rollback", tag="rest")
         source = (
             f"camera(fov=36) | frame(fill=0.62,az={azimuth},el=25)\n"
@@ -388,6 +398,8 @@ class Request:
         engine.call("export", path=path)
         verify_preview(self.stack.directory / path, log)
         self.previews[key] = path
+        self.stack.preview_cache[cache_key] = path
+        return True
 
     def plan(self, goals: list[str], azimuth: float | None = None, frames: list[int] | None = None) -> None:
         if not isinstance(goals, list) or not goals or len(goals) > 8:
@@ -492,7 +504,13 @@ class Request:
 
     def receipt(self) -> dict[str, Any]:
         if "animated" in self.files and self.checks is None:
-            self.checks = verify_asset(self.stack.directory, self.files)
+            vkey = (self.files["cad"], self.files["animated"])
+            cached_v = self.stack.verified_cache.get(vkey)
+            if cached_v is not None and not getattr(self, "refresh", False):
+                self.checks = cached_v
+            else:
+                self.checks = verify_asset(self.stack.directory, self.files)
+                self.stack.verified_cache[vkey] = self.checks
         return {
             "directory": str(self.stack.directory),
             "files": self.files,

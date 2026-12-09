@@ -1,0 +1,1781 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-09T18:26:35Z",
+  "host": {
+    "cpu": "Apple M1",
+    "cores": 8,
+    "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.1",
+    "load_avg": [
+      10.27,
+      10.7,
+      8.6
+    ]
+  },
+  "rounds": 7,
+  "resolution": [
+    480,
+    480
+  ],
+  "workflows": [
+    {
+      "id": "W01",
+      "tier": "Tier 1 \u00b7 Simple",
+      "title": "36-bolt turbine flange",
+      "engines": [
+        "sculta"
+      ],
+      "engine_count": 1,
+      "defined_nodes": 1,
+      "active_nodes": 1,
+      "waves": 1,
+      "is_recipe": false,
+      "alt_description": "Four-view Sculta studio sheet of a brushed-steel turbine flange with 36 bolt holes, keyway bore and brass collar.",
+      "hero": {
+        "file": "w01_hero.png",
+        "bytes": 56024,
+        "sha256_16": "803a6bd3b48e9b55"
+      },
+      "plan_only_new_ms": 0.182,
+      "plan_only_cached_ms": 0.083,
+      "seq_cold": {
+        "median_ms": 309.13,
+        "min_ms": 279.634,
+        "max_ms": 317.291,
+        "series_ms": [
+          291.36,
+          296.964,
+          317.291,
+          279.634,
+          309.13,
+          311.774,
+          309.217
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 298.85,
+        "min_ms": 277.127,
+        "max_ms": 424.548,
+        "series_ms": [
+          289.749,
+          298.85,
+          299.059,
+          277.127,
+          295.978,
+          377.144,
+          424.548
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 304.007,
+        "min_ms": 282.97,
+        "max_ms": 313.684,
+        "series_ms": [
+          294.648,
+          313.684,
+          306.423,
+          282.97,
+          304.007,
+          292.487,
+          304.396
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 306.361,
+        "min_ms": 284.236,
+        "max_ms": 356.701,
+        "series_ms": [
+          289.112,
+          306.361,
+          302.688,
+          284.236,
+          337.498,
+          356.701,
+          329.6
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.093,
+        "min_ms": 0.088,
+        "max_ms": 0.107,
+        "series_ms": [
+          0.092,
+          0.107,
+          0.093,
+          0.088,
+          0.104,
+          0.099,
+          0.092
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 316.32,
+        "min_ms": 286.774,
+        "max_ms": 328.144,
+        "series_ms": [
+          297.064,
+          302.037,
+          316.32,
+          286.774,
+          328.144,
+          322.306,
+          323.32
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": null,
+      "cas_revert": {
+        "median_ms": 0.212,
+        "min_ms": 0.178,
+        "max_ms": 0.225,
+        "series_ms": [
+          0.178,
+          0.197,
+          0.203,
+          0.224,
+          0.221,
+          0.212,
+          0.225
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.03,
+      "speedup_seq_pooled": 1.02,
+      "speedup_par_pooled": 1.01,
+      "speedup_leaf_vs_cold": 0.98,
+      "pool_spawns": 1,
+      "pool_reuses": 14
+    },
+    {
+      "id": "W02",
+      "tier": "Tier 1 \u00b7 Simple",
+      "title": "Machined instrument enclosure",
+      "engines": [
+        "sculta",
+        "jolteon"
+      ],
+      "engine_count": 2,
+      "defined_nodes": 2,
+      "active_nodes": 2,
+      "waves": 2,
+      "is_recipe": false,
+      "alt_description": "Studio render of a dark-slate bevelled aluminum enclosure with milled side vents, copper top bezel and cylindrical aluminum core.",
+      "hero": {
+        "file": "w02_hero.png",
+        "bytes": 269503,
+        "sha256_16": "618ea119a2938e1d"
+      },
+      "plan_only_new_ms": 0.234,
+      "plan_only_cached_ms": 0.109,
+      "seq_cold": {
+        "median_ms": 64.899,
+        "min_ms": 62.809,
+        "max_ms": 68.338,
+        "series_ms": [
+          68.338,
+          62.809,
+          63.213,
+          64.99,
+          63.899,
+          64.899,
+          66.542
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 67.947,
+        "min_ms": 65.498,
+        "max_ms": 77.746,
+        "series_ms": [
+          65.498,
+          66.411,
+          77.746,
+          72.266,
+          67.937,
+          75.553,
+          67.947
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 48.002,
+        "min_ms": 44.007,
+        "max_ms": 50.981,
+        "series_ms": [
+          45.526,
+          48.073,
+          48.002,
+          48.994,
+          50.981,
+          44.007,
+          46.086
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 46.042,
+        "min_ms": 44.353,
+        "max_ms": 49.278,
+        "series_ms": [
+          46.952,
+          46.02,
+          44.353,
+          45.736,
+          49.278,
+          48.79,
+          46.042
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.118,
+        "min_ms": 0.115,
+        "max_ms": 0.126,
+        "series_ms": [
+          0.125,
+          0.118,
+          0.126,
+          0.115,
+          0.12,
+          0.118,
+          0.117
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 38.921,
+        "min_ms": 36.62,
+        "max_ms": 44.527,
+        "series_ms": [
+          38.921,
+          39.224,
+          38.05,
+          44.527,
+          41.378,
+          37.796,
+          36.62
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 6.683,
+        "min_ms": 6.463,
+        "max_ms": 7.076,
+        "series_ms": [
+          6.683,
+          6.658,
+          6.463,
+          7.025,
+          7.076,
+          6.631,
+          6.888
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.278,
+        "min_ms": 0.24,
+        "max_ms": 0.304,
+        "series_ms": [
+          0.282,
+          0.24,
+          0.278,
+          0.3,
+          0.256,
+          0.246,
+          0.304
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 0.96,
+      "speedup_seq_pooled": 1.35,
+      "speedup_par_pooled": 1.41,
+      "speedup_leaf_vs_cold": 1.67,
+      "pool_spawns": 2,
+      "pool_reuses": 28
+    },
+    {
+      "id": "W03",
+      "tier": "Tier 1 \u00b7 Simple",
+      "title": "Anodized synthesizer faceplate",
+      "engines": [
+        "clipen",
+        "sculta",
+        "jolteon"
+      ],
+      "engine_count": 3,
+      "defined_nodes": 3,
+      "active_nodes": 3,
+      "waves": 3,
+      "is_recipe": false,
+      "alt_description": "Extruded 3D synthesizer faceplate from a Clipen 2D G2 profile: slate chassis, dark-blue OLED recess, silver/amber/cyan knobs, six hex nuts and three LED jewels.",
+      "hero": {
+        "file": "w03_hero.png",
+        "bytes": 229038,
+        "sha256_16": "63d71ed149e98449"
+      },
+      "plan_only_new_ms": 0.341,
+      "plan_only_cached_ms": 0.133,
+      "seq_cold": {
+        "median_ms": 93.601,
+        "min_ms": 90.359,
+        "max_ms": 97.902,
+        "series_ms": [
+          95.069,
+          93.601,
+          90.359,
+          93.916,
+          97.902,
+          92.67,
+          92.088
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 93.651,
+        "min_ms": 91.411,
+        "max_ms": 106.898,
+        "series_ms": [
+          91.411,
+          106.898,
+          98.524,
+          92.542,
+          92.496,
+          93.651,
+          94.175
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 75.804,
+        "min_ms": 70.27,
+        "max_ms": 194.822,
+        "series_ms": [
+          74.306,
+          75.804,
+          93.989,
+          72.589,
+          70.27,
+          78.306,
+          194.822
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 104.273,
+        "min_ms": 69.221,
+        "max_ms": 140.818,
+        "series_ms": [
+          140.818,
+          120.207,
+          115.572,
+          104.273,
+          77.814,
+          73.089,
+          69.221
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.186,
+        "min_ms": 0.182,
+        "max_ms": 0.187,
+        "series_ms": [
+          0.187,
+          0.186,
+          0.186,
+          0.185,
+          0.182,
+          0.183,
+          0.187
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 40.705,
+        "min_ms": 34.794,
+        "max_ms": 110.563,
+        "series_ms": [
+          61.245,
+          47.611,
+          110.563,
+          40.705,
+          39.825,
+          35.051,
+          34.794
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 12.386,
+        "min_ms": 11.963,
+        "max_ms": 17.207,
+        "series_ms": [
+          17.207,
+          12.386,
+          12.386,
+          12.446,
+          12.043,
+          11.963,
+          12.054
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.425,
+        "min_ms": 0.354,
+        "max_ms": 0.922,
+        "series_ms": [
+          0.431,
+          0.427,
+          0.922,
+          0.354,
+          0.425,
+          0.356,
+          0.361
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.0,
+      "speedup_seq_pooled": 1.23,
+      "speedup_par_pooled": 0.9,
+      "speedup_leaf_vs_cold": 2.3,
+      "pool_spawns": 3,
+      "pool_reuses": 35
+    },
+    {
+      "id": "W04",
+      "tier": "Tier 2 \u00b7 Conditioning & Routing",
+      "title": "Conditioned valve manifold",
+      "engines": [
+        "sculta",
+        "hullyeah",
+        "jolteon"
+      ],
+      "engine_count": 3,
+      "defined_nodes": 4,
+      "active_nodes": 4,
+      "waves": 3,
+      "is_recipe": false,
+      "alt_description": "Industrial T-valve manifold after Hullyeah UV packing, ORM map baking and convex hull decomposition: slate iron body, brass bonnet and red four-spoke handwheel.",
+      "hero": {
+        "file": "w04_hero.png",
+        "bytes": 240634,
+        "sha256_16": "c03b354a72a1eabb"
+      },
+      "plan_only_new_ms": 0.288,
+      "plan_only_cached_ms": 0.15,
+      "seq_cold": {
+        "median_ms": 248.075,
+        "min_ms": 237.288,
+        "max_ms": 291.792,
+        "series_ms": [
+          263.804,
+          237.288,
+          239.944,
+          291.792,
+          255.028,
+          248.075,
+          239.348
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 227.38,
+        "min_ms": 224.826,
+        "max_ms": 263.29,
+        "series_ms": [
+          237.243,
+          236.988,
+          227.306,
+          227.38,
+          226.943,
+          263.29,
+          224.826
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 214.641,
+        "min_ms": 211.689,
+        "max_ms": 222.744,
+        "series_ms": [
+          222.744,
+          214.641,
+          218.038,
+          212.914,
+          217.731,
+          213.435,
+          211.689
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 221.52,
+        "min_ms": 189.862,
+        "max_ms": 366.412,
+        "series_ms": [
+          227.039,
+          221.52,
+          202.404,
+          221.762,
+          366.412,
+          189.862,
+          192.241
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.202,
+        "min_ms": 0.195,
+        "max_ms": 0.271,
+        "series_ms": [
+          0.201,
+          0.214,
+          0.195,
+          0.202,
+          0.271,
+          0.201,
+          0.21
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 38.571,
+        "min_ms": 35.09,
+        "max_ms": 76.466,
+        "series_ms": [
+          39.398,
+          38.047,
+          39.577,
+          76.466,
+          36.393,
+          35.09,
+          38.571
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 27.925,
+        "min_ms": 26.742,
+        "max_ms": 42.272,
+        "series_ms": [
+          30.768,
+          27.574,
+          28.005,
+          42.272,
+          27.925,
+          26.742,
+          27.13
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.513,
+        "min_ms": 0.373,
+        "max_ms": 0.988,
+        "series_ms": [
+          0.988,
+          0.513,
+          0.458,
+          0.472,
+          0.579,
+          0.639,
+          0.373
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.09,
+      "speedup_seq_pooled": 1.16,
+      "speedup_par_pooled": 1.12,
+      "speedup_leaf_vs_cold": 6.43,
+      "pool_spawns": 3,
+      "pool_reuses": 43
+    },
+    {
+      "id": "W05",
+      "tier": "Tier 2 \u00b7 Conditioning & Routing",
+      "title": "Typed optical turret routing",
+      "engines": [
+        "sculta",
+        "jolteon"
+      ],
+      "engine_count": 2,
+      "defined_nodes": 6,
+      "active_nodes": 4,
+      "waves": 3,
+      "is_recipe": false,
+      "alt_description": "Titanium optical sensor turret with cobalt dome and amber barrel lens, built after backward kind/requires selection pruned BoneDry and Rootcause alternatives.",
+      "hero": {
+        "file": "w05_hero.png",
+        "bytes": 214641,
+        "sha256_16": "460da971cc15c287"
+      },
+      "plan_only_new_ms": 0.868,
+      "plan_only_cached_ms": 0.185,
+      "seq_cold": {
+        "median_ms": 278.642,
+        "min_ms": 131.992,
+        "max_ms": 654.237,
+        "series_ms": [
+          139.949,
+          131.992,
+          284.247,
+          278.642,
+          333.102,
+          654.237,
+          177.847
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 195.824,
+        "min_ms": 101.246,
+        "max_ms": 263.642,
+        "series_ms": [
+          250.359,
+          195.824,
+          157.298,
+          199.251,
+          263.642,
+          109.656,
+          101.246
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 150.928,
+        "min_ms": 118.01,
+        "max_ms": 278.898,
+        "series_ms": [
+          153.91,
+          150.928,
+          120.551,
+          119.896,
+          278.898,
+          158.629,
+          118.01
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 66.118,
+        "min_ms": 64.913,
+        "max_ms": 80.062,
+        "series_ms": [
+          73.848,
+          65.992,
+          64.913,
+          80.062,
+          65.434,
+          72.18,
+          66.118
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.287,
+        "min_ms": 0.209,
+        "max_ms": 0.45,
+        "series_ms": [
+          0.45,
+          0.22,
+          0.364,
+          0.387,
+          0.209,
+          0.287,
+          0.211
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 35.656,
+        "min_ms": 32.73,
+        "max_ms": 37.942,
+        "series_ms": [
+          36.319,
+          32.73,
+          35.656,
+          37.942,
+          35.81,
+          35.31,
+          34.524
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 24.613,
+        "min_ms": 24.185,
+        "max_ms": 25.987,
+        "series_ms": [
+          24.732,
+          24.846,
+          24.201,
+          25.987,
+          24.262,
+          24.613,
+          24.185
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.474,
+        "min_ms": 0.403,
+        "max_ms": 0.652,
+        "series_ms": [
+          0.469,
+          0.499,
+          0.652,
+          0.566,
+          0.474,
+          0.405,
+          0.403
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.42,
+      "speedup_seq_pooled": 1.85,
+      "speedup_par_pooled": 4.21,
+      "speedup_leaf_vs_cold": 7.81,
+      "pool_spawns": 2,
+      "pool_reuses": 44
+    },
+    {
+      "id": "W06",
+      "tier": "Tier 2 \u00b7 Conditioning & Routing",
+      "title": "7-node parallel CAD studio",
+      "engines": [
+        "sculta",
+        "jolteon"
+      ],
+      "engine_count": 2,
+      "defined_nodes": 7,
+      "active_nodes": 7,
+      "waves": 2,
+      "is_recipe": false,
+      "alt_description": "Isometric studio render assembling four parallel Sculta parts on a slate deck: brass bearing housing, bored steel rotor drum and slotted copper heatsink.",
+      "hero": {
+        "file": "w06_hero.png",
+        "bytes": 239952,
+        "sha256_16": "f480a23515cbb4a2"
+      },
+      "plan_only_new_ms": 0.491,
+      "plan_only_cached_ms": 0.192,
+      "seq_cold": {
+        "median_ms": 242.421,
+        "min_ms": 205.999,
+        "max_ms": 432.347,
+        "series_ms": [
+          205.999,
+          207.956,
+          233.729,
+          242.421,
+          328.713,
+          372.074,
+          432.347
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 129.201,
+        "min_ms": 121.361,
+        "max_ms": 190.618,
+        "series_ms": [
+          125.622,
+          190.618,
+          182.712,
+          129.201,
+          139.699,
+          122.839,
+          121.361
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 190.647,
+        "min_ms": 162.348,
+        "max_ms": 205.403,
+        "series_ms": [
+          191.192,
+          169.249,
+          190.647,
+          162.348,
+          205.403,
+          196.698,
+          182.218
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 103.444,
+        "min_ms": 90.397,
+        "max_ms": 108.237,
+        "series_ms": [
+          106.382,
+          90.397,
+          93.609,
+          103.444,
+          94.063,
+          108.237,
+          107.634
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.332,
+        "min_ms": 0.302,
+        "max_ms": 1.358,
+        "series_ms": [
+          0.302,
+          0.4,
+          0.332,
+          0.321,
+          0.386,
+          1.358,
+          0.315
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 49.155,
+        "min_ms": 40.517,
+        "max_ms": 61.801,
+        "series_ms": [
+          50.88,
+          49.155,
+          61.801,
+          43.669,
+          40.789,
+          54.472,
+          40.517
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 8.699,
+        "min_ms": 7.718,
+        "max_ms": 9.397,
+        "series_ms": [
+          8.699,
+          9.119,
+          9.188,
+          7.718,
+          8.015,
+          9.397,
+          7.917
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.788,
+        "min_ms": 0.653,
+        "max_ms": 1.503,
+        "series_ms": [
+          0.667,
+          0.653,
+          1.503,
+          0.713,
+          1.208,
+          1.103,
+          0.788
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.88,
+      "speedup_seq_pooled": 1.27,
+      "speedup_par_pooled": 2.34,
+      "speedup_leaf_vs_cold": 4.93,
+      "pool_spawns": 7,
+      "pool_reuses": 63
+    },
+    {
+      "id": "W07",
+      "tier": "Tier 3 \u00b7 Articulated & Worlds",
+      "title": "Verified articulated hinge (3 frames)",
+      "engines": [
+        "sculta",
+        "hullyeah",
+        "bonedry",
+        "jolteon"
+      ],
+      "engine_count": 4,
+      "defined_nodes": 6,
+      "active_nodes": 6,
+      "waves": 4,
+      "is_recipe": true,
+      "alt_description": "Frame 24 (90 deg open) of the verified two-part hinge: slate baseplate with four bolt bores and clevis ears holding an upright copper arm.",
+      "hero": {
+        "file": "w07_hero.png",
+        "bytes": 221932,
+        "sha256_16": "34bfdb96d4b97095"
+      },
+      "plan_only_new_ms": null,
+      "plan_only_cached_ms": null,
+      "seq_cold": {
+        "median_ms": 197.889,
+        "min_ms": 195.751,
+        "max_ms": 248.035,
+        "series_ms": [
+          197.889,
+          196.552,
+          195.751,
+          196.883,
+          204.069,
+          227.376,
+          248.035
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 257.093,
+        "min_ms": 202.596,
+        "max_ms": 386.415,
+        "series_ms": [
+          202.596,
+          203.24,
+          324.328,
+          386.415,
+          226.143,
+          270.749,
+          257.093
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 184.315,
+        "min_ms": 180.306,
+        "max_ms": 194.753,
+        "series_ms": [
+          194.201,
+          194.753,
+          189.941,
+          181.082,
+          180.306,
+          182.166,
+          184.315
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 188.359,
+        "min_ms": 173.697,
+        "max_ms": 256.457,
+        "series_ms": [
+          188.359,
+          175.581,
+          179.059,
+          173.697,
+          256.457,
+          195.907,
+          243.05
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 1.546,
+        "min_ms": 1.423,
+        "max_ms": 1.923,
+        "series_ms": [
+          1.546,
+          1.481,
+          1.447,
+          1.423,
+          1.838,
+          1.645,
+          1.923
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 102.965,
+        "min_ms": 95.75,
+        "max_ms": 143.444,
+        "series_ms": [
+          100.031,
+          98.505,
+          95.75,
+          102.965,
+          122.496,
+          119.103,
+          143.444
+        ],
+        "ran_nodes": 3
+      },
+      "early_cutoff": null,
+      "cas_revert": null,
+      "speedup_par_fresh": 0.77,
+      "speedup_seq_pooled": 1.07,
+      "speedup_par_pooled": 1.05,
+      "speedup_leaf_vs_cold": 1.92,
+      "pool_spawns": 0,
+      "pool_reuses": 0
+    },
+    {
+      "id": "W08",
+      "tier": "Tier 3 \u00b7 Articulated & Worlds",
+      "title": "Eroded alpine ridge & shelter",
+      "engines": [
+        "rootcause",
+        "sculta",
+        "jolteon"
+      ],
+      "engine_count": 3,
+      "defined_nodes": 4,
+      "active_nodes": 4,
+      "waves": 2,
+      "is_recipe": false,
+      "alt_description": "Cantilevered cedar-and-zinc alpine shelter and boulder outcrop seated on a flat pad stamped into an analytically eroded Rootcause mountain ridge.",
+      "hero": {
+        "file": "w08_hero.png",
+        "bytes": 338658,
+        "sha256_16": "701dfa652a6185fb"
+      },
+      "plan_only_new_ms": 0.384,
+      "plan_only_cached_ms": 0.158,
+      "seq_cold": {
+        "median_ms": 277.733,
+        "min_ms": 258.964,
+        "max_ms": 314.645,
+        "series_ms": [
+          314.462,
+          277.733,
+          314.645,
+          274.299,
+          294.059,
+          274.841,
+          258.964
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 204.278,
+        "min_ms": 197.823,
+        "max_ms": 255.881,
+        "series_ms": [
+          197.823,
+          199.864,
+          204.278,
+          255.881,
+          250.192,
+          233.229,
+          202.313
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 264.354,
+        "min_ms": 236.768,
+        "max_ms": 289.675,
+        "series_ms": [
+          244.285,
+          255.175,
+          236.768,
+          273.313,
+          272.296,
+          289.675,
+          264.354
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 186.866,
+        "min_ms": 169.572,
+        "max_ms": 246.065,
+        "series_ms": [
+          177.195,
+          246.065,
+          221.165,
+          187.731,
+          184.196,
+          186.866,
+          169.572
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.215,
+        "min_ms": 0.209,
+        "max_ms": 0.292,
+        "series_ms": [
+          0.249,
+          0.242,
+          0.292,
+          0.21,
+          0.215,
+          0.212,
+          0.209
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 79.0,
+        "min_ms": 75.294,
+        "max_ms": 104.978,
+        "series_ms": [
+          79.0,
+          104.978,
+          104.215,
+          78.678,
+          83.0,
+          76.86,
+          75.294
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 1.677,
+        "min_ms": 1.523,
+        "max_ms": 5.602,
+        "series_ms": [
+          1.677,
+          4.889,
+          5.602,
+          1.523,
+          1.581,
+          1.681,
+          1.661
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.542,
+        "min_ms": 0.449,
+        "max_ms": 1.276,
+        "series_ms": [
+          0.61,
+          1.276,
+          0.657,
+          0.496,
+          0.542,
+          0.449,
+          0.503
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.36,
+      "speedup_seq_pooled": 1.05,
+      "speedup_par_pooled": 1.49,
+      "speedup_leaf_vs_cold": 3.52,
+      "pool_spawns": 4,
+      "pool_reuses": 42
+    },
+    {
+      "id": "W09",
+      "tier": "Tier 3 \u00b7 Articulated & Worlds",
+      "title": "5-engine botanical courtyard",
+      "engines": [
+        "rootcause",
+        "bonedry",
+        "sculta",
+        "hullyeah",
+        "jolteon"
+      ],
+      "engine_count": 5,
+      "defined_nodes": 6,
+      "active_nodes": 6,
+      "waves": 3,
+      "is_recipe": false,
+      "alt_description": "Travertine courtyard planter ring and bronze arc bench enclosing a Rootcause Japanese maple beside a bronze oak sculpture converted from a BoneDry wind rig.",
+      "hero": {
+        "file": "w09_hero.png",
+        "bytes": 204612,
+        "sha256_16": "5a91019d5139ada3"
+      },
+      "plan_only_new_ms": 0.408,
+      "plan_only_cached_ms": 0.217,
+      "seq_cold": {
+        "median_ms": 220.219,
+        "min_ms": 190.565,
+        "max_ms": 260.406,
+        "series_ms": [
+          195.226,
+          230.034,
+          220.219,
+          196.661,
+          260.406,
+          227.077,
+          190.565
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 145.275,
+        "min_ms": 132.333,
+        "max_ms": 149.672,
+        "series_ms": [
+          145.275,
+          147.773,
+          134.104,
+          149.463,
+          149.672,
+          136.498,
+          132.333
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 158.289,
+        "min_ms": 154.479,
+        "max_ms": 166.803,
+        "series_ms": [
+          158.289,
+          160.74,
+          154.479,
+          161.642,
+          166.803,
+          156.089,
+          156.238
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 111.752,
+        "min_ms": 106.465,
+        "max_ms": 117.907,
+        "series_ms": [
+          117.907,
+          116.249,
+          111.354,
+          114.785,
+          111.752,
+          110.142,
+          106.465
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.303,
+        "min_ms": 0.281,
+        "max_ms": 0.83,
+        "series_ms": [
+          0.282,
+          0.83,
+          0.281,
+          0.303,
+          0.305,
+          0.301,
+          0.381
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 31.954,
+        "min_ms": 29.269,
+        "max_ms": 34.724,
+        "series_ms": [
+          32.378,
+          32.345,
+          31.954,
+          34.724,
+          29.346,
+          29.269,
+          30.071
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 12.993,
+        "min_ms": 12.65,
+        "max_ms": 13.92,
+        "series_ms": [
+          12.686,
+          13.515,
+          12.65,
+          13.92,
+          12.933,
+          12.993,
+          13.422
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.587,
+        "min_ms": 0.515,
+        "max_ms": 0.631,
+        "series_ms": [
+          0.621,
+          0.516,
+          0.613,
+          0.56,
+          0.515,
+          0.631,
+          0.587
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.52,
+      "speedup_seq_pooled": 1.39,
+      "speedup_par_pooled": 1.97,
+      "speedup_leaf_vs_cold": 6.89,
+      "pool_spawns": 5,
+      "pool_reuses": 57
+    },
+    {
+      "id": "W10",
+      "tier": "Tier 3 \u00b7 Articulated & Worlds",
+      "title": "All-6-engine chronometer showcase",
+      "engines": [
+        "clipen",
+        "sculta",
+        "hullyeah",
+        "bonedry",
+        "rootcause",
+        "jolteon"
+      ],
+      "engine_count": 6,
+      "defined_nodes": 9,
+      "active_nodes": 9,
+      "waves": 4,
+      "is_recipe": false,
+      "alt_description": "Brushed-steel chronometer case with rose-gold crown, extruded Clipen gold movement plate, G2 bridge and ruby jewels.",
+      "hero": {
+        "file": "w10_hero.png",
+        "bytes": 228247,
+        "sha256_16": "e63337697fafcaff"
+      },
+      "plan_only_new_ms": 0.508,
+      "plan_only_cached_ms": 0.242,
+      "seq_cold": {
+        "median_ms": 472.165,
+        "min_ms": 462.886,
+        "max_ms": 480.273,
+        "series_ms": [
+          478.261,
+          480.273,
+          464.59,
+          464.832,
+          462.886,
+          474.334,
+          472.165
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 295.508,
+        "min_ms": 289.154,
+        "max_ms": 301.08,
+        "series_ms": [
+          292.631,
+          289.154,
+          295.005,
+          295.508,
+          297.158,
+          299.762,
+          301.08
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 456.921,
+        "min_ms": 410.693,
+        "max_ms": 601.705,
+        "series_ms": [
+          428.19,
+          432.585,
+          410.693,
+          561.529,
+          504.849,
+          601.705,
+          456.921
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 281.574,
+        "min_ms": 268.027,
+        "max_ms": 317.203,
+        "series_ms": [
+          300.724,
+          317.203,
+          268.027,
+          281.574,
+          283.989,
+          273.965,
+          280.108
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.407,
+        "min_ms": 0.391,
+        "max_ms": 0.43,
+        "series_ms": [
+          0.43,
+          0.396,
+          0.407,
+          0.391,
+          0.412,
+          0.391,
+          0.414
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 46.606,
+        "min_ms": 44.283,
+        "max_ms": 52.634,
+        "series_ms": [
+          46.606,
+          48.717,
+          46.933,
+          44.283,
+          44.877,
+          45.94,
+          52.634
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 10.21,
+        "min_ms": 9.733,
+        "max_ms": 12.231,
+        "series_ms": [
+          10.689,
+          9.733,
+          10.21,
+          10.059,
+          10.538,
+          10.028,
+          12.231
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 0.902,
+        "min_ms": 0.85,
+        "max_ms": 9.182,
+        "series_ms": [
+          9.182,
+          0.85,
+          1.118,
+          0.947,
+          0.85,
+          0.88,
+          0.902
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 1.6,
+      "speedup_seq_pooled": 1.03,
+      "speedup_par_pooled": 1.68,
+      "speedup_leaf_vs_cold": 10.13,
+      "pool_spawns": 7,
+      "pool_reuses": 79
+    },
+    {
+      "id": "W11",
+      "tier": "Tier 4 \u00b7 Scale & Stress",
+      "title": "16-node modular robotics kit",
+      "engines": [
+        "clipen",
+        "sculta",
+        "hullyeah",
+        "jolteon"
+      ],
+      "engine_count": 4,
+      "defined_nodes": 16,
+      "active_nodes": 16,
+      "waves": 3,
+      "is_recipe": false,
+      "alt_description": "Isometric layout of a 16-node modular rover kit: slate chassis, dual cobalt servos, rubber wheel, copper lidar turret, emerald battery and extruded Clipen plates.",
+      "hero": {
+        "file": "w11_hero.png",
+        "bytes": 220911,
+        "sha256_16": "58abcd9b62d447d9"
+      },
+      "plan_only_new_ms": 0.794,
+      "plan_only_cached_ms": 0.303,
+      "seq_cold": {
+        "median_ms": 262.237,
+        "min_ms": 256.182,
+        "max_ms": 270.052,
+        "series_ms": [
+          270.052,
+          262.237,
+          268.605,
+          264.391,
+          259.9,
+          256.182,
+          260.83
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 126.886,
+        "min_ms": 125.03,
+        "max_ms": 129.682,
+        "series_ms": [
+          126.776,
+          125.827,
+          125.03,
+          128.663,
+          126.886,
+          127.481,
+          129.682
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 161.701,
+        "min_ms": 158.343,
+        "max_ms": 169.795,
+        "series_ms": [
+          162.019,
+          159.756,
+          166.754,
+          161.701,
+          158.343,
+          159.36,
+          169.795
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 96.198,
+        "min_ms": 91.503,
+        "max_ms": 111.72,
+        "series_ms": [
+          111.72,
+          96.198,
+          99.465,
+          91.578,
+          91.503,
+          99.423,
+          93.418
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 0.675,
+        "min_ms": 0.651,
+        "max_ms": 0.777,
+        "series_ms": [
+          0.687,
+          0.667,
+          0.657,
+          0.675,
+          0.702,
+          0.651,
+          0.777
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 32.51,
+        "min_ms": 30.868,
+        "max_ms": 33.624,
+        "series_ms": [
+          30.868,
+          32.495,
+          32.597,
+          31.349,
+          32.51,
+          33.624,
+          33.146
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 3.932,
+        "min_ms": 3.597,
+        "max_ms": 3.989,
+        "series_ms": [
+          3.877,
+          3.836,
+          3.597,
+          3.977,
+          3.932,
+          3.989,
+          3.971
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 1.354,
+        "min_ms": 1.309,
+        "max_ms": 1.562,
+        "series_ms": [
+          1.309,
+          1.35,
+          1.504,
+          1.354,
+          1.366,
+          1.34,
+          1.562
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 2.07,
+      "speedup_seq_pooled": 1.62,
+      "speedup_par_pooled": 2.73,
+      "speedup_leaf_vs_cold": 8.07,
+      "pool_spawns": 14,
+      "pool_reuses": 128
+    },
+    {
+      "id": "W12",
+      "tier": "Tier 4 \u00b7 Scale & Stress",
+      "title": "24-node 6-engine pump pipeline",
+      "engines": [
+        "clipen",
+        "sculta",
+        "hullyeah",
+        "bonedry",
+        "rootcause",
+        "jolteon"
+      ],
+      "engine_count": 6,
+      "defined_nodes": 24,
+      "active_nodes": 24,
+      "waves": 4,
+      "is_recipe": false,
+      "alt_description": "24-node industrial pump skid: blue volute, bronze impeller, slate motor, copper riser, amber safety arch and three extruded Clipen flange/gasket/badge parts on a steel deck.",
+      "hero": {
+        "file": "w12_hero.png",
+        "bytes": 267082,
+        "sha256_16": "6e4b6227b51cf218"
+      },
+      "plan_only_new_ms": 1.228,
+      "plan_only_cached_ms": 0.422,
+      "seq_cold": {
+        "median_ms": 609.585,
+        "min_ms": 590.795,
+        "max_ms": 710.132,
+        "series_ms": [
+          609.585,
+          590.795,
+          593.424,
+          710.132,
+          625.576,
+          608.608,
+          611.094
+        ]
+      },
+      "par_fresh": {
+        "median_ms": 278.054,
+        "min_ms": 259.961,
+        "max_ms": 307.317,
+        "series_ms": [
+          284.695,
+          261.397,
+          266.073,
+          279.066,
+          259.961,
+          307.317,
+          278.054
+        ]
+      },
+      "seq_pooled": {
+        "median_ms": 429.525,
+        "min_ms": 417.642,
+        "max_ms": 531.844,
+        "series_ms": [
+          417.642,
+          429.525,
+          531.844,
+          447.48,
+          424.878,
+          420.486,
+          432.646
+        ]
+      },
+      "par_pooled": {
+        "median_ms": 228.997,
+        "min_ms": 197.189,
+        "max_ms": 301.921,
+        "series_ms": [
+          274.538,
+          301.921,
+          252.202,
+          209.343,
+          228.997,
+          218.512,
+          197.189
+        ]
+      },
+      "warm_hit": {
+        "median_ms": 1.072,
+        "min_ms": 0.988,
+        "max_ms": 1.698,
+        "series_ms": [
+          1.658,
+          1.072,
+          0.988,
+          1.698,
+          0.994,
+          1.035,
+          1.103
+        ]
+      },
+      "leaf_edit": {
+        "median_ms": 45.359,
+        "min_ms": 42.314,
+        "max_ms": 91.309,
+        "series_ms": [
+          46.866,
+          91.309,
+          42.314,
+          45.359,
+          60.877,
+          44.932,
+          45.086
+        ],
+        "ran_nodes": 1
+      },
+      "early_cutoff": {
+        "median_ms": 4.898,
+        "min_ms": 4.197,
+        "max_ms": 46.347,
+        "series_ms": [
+          4.833,
+          46.347,
+          5.257,
+          4.197,
+          8.969,
+          4.898,
+          4.673
+        ],
+        "ran_nodes": 1
+      },
+      "cas_revert": {
+        "median_ms": 2.004,
+        "min_ms": 1.858,
+        "max_ms": 4.038,
+        "series_ms": [
+          1.97,
+          4.038,
+          2.109,
+          1.995,
+          1.858,
+          2.123,
+          2.004
+        ],
+        "ran_nodes": 0
+      },
+      "speedup_par_fresh": 2.19,
+      "speedup_seq_pooled": 1.42,
+      "speedup_par_pooled": 2.66,
+      "speedup_leaf_vs_cold": 13.44,
+      "pool_spawns": 20,
+      "pool_reuses": 186
+    }
+  ],
+  "hinge_progression": [
+    {
+      "slug": "01_sculta_cad",
+      "png": "01_sculta_cad.png",
+      "sha256": "6ef27a29cfe49c5a",
+      "bytes": 30588,
+      "label": "01 \u00b7 Sculta CAD (scene=true)",
+      "reading": "2 watertight parts \u00b7 0 booleans leaked",
+      "alt": "Four-view Sculta studio sheet of the unrigged two-part hinge: dark-slate bolted baseplate with clevis ears and copper arm horizontal at 0 deg.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    },
+    {
+      "slug": "02_hullyeah_baked",
+      "png": "02_hullyeah_baked.png",
+      "sha256": "1c1d69f3eae51609",
+      "bytes": 78393,
+      "label": "02 \u00b7 Hullyeah UV + ORM + UCX_*",
+      "reading": "3 PBR maps \u00b7 per-part hulls",
+      "alt": "Hullyeah conditioning preview showing the UV-packed, ORM-baked hinge mesh and convex collision hulls attached per rigid link.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    },
+    {
+      "slug": "03_jolteon_f00",
+      "png": "03_jolteon_f00.png",
+      "sha256": "1ef9daa5018db33e",
+      "bytes": 211083,
+      "label": "03 \u00b7 Jolteon frame 0 (0 deg)",
+      "reading": "az 32 \u00b7 25/25 samples verified",
+      "alt": "Jolteon 480x480 studio keyframe 0 (0 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    },
+    {
+      "slug": "04_jolteon_f12",
+      "png": "04_jolteon_f12.png",
+      "sha256": "f43b8f5f4c49378a",
+      "bytes": 212867,
+      "label": "04 \u00b7 Jolteon frame 12 (45 deg)",
+      "reading": "az 32 \u00b7 25/25 samples verified",
+      "alt": "Jolteon 480x480 studio keyframe 12 (45 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    },
+    {
+      "slug": "05_jolteon_f24",
+      "png": "05_jolteon_f24.png",
+      "sha256": "34bfdb96d4b97095",
+      "bytes": 221932,
+      "label": "05 \u00b7 Jolteon frame 24 (90 deg)",
+      "reading": "az 32 \u00b7 25/25 samples verified",
+      "alt": "Jolteon 480x480 studio keyframe 24 (90 deg) at azimuth 32 deg after bind_clip attached BoneDry hinge motion to Hullyeah's baked PBR mesh.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    },
+    {
+      "slug": "06_rev2_orbit",
+      "png": "06_rev2_orbit.png",
+      "sha256": "b0cb3693e3195e81",
+      "bytes": 216330,
+      "label": "06 \u00b7 Rev 2 orbit (az \u221242, frame 24)",
+      "reading": "46.7 ms \u00b7 Sculta/Hullyeah/BoneDry cached",
+      "alt": "Revision 2 incremental camera orbit to azimuth -42 deg at frame 24 (90 deg open), reusing the cached CAD, UV/ORM maps and 25-frame animation clip without re-running upstream engines.",
+      "r1_total_ms": 240.09,
+      "r2_orbit_ms": 46.72
+    }
+  ]
+}
