@@ -318,13 +318,17 @@ class Request:
 
         return _singleton()
 
+    def _abs(self, rel_path: str) -> str:
+        return str((self.stack.directory / rel_path).resolve())
+
     def make_cad(self) -> None:
         geometry = self.source("geometry")
         path = self.path("cad.glb")
+        abs_path = self._abs(path)
         with self._checkout_or_client("sculta") as engine:
-            engine.call("eval", code=geometry, scene=True, strict=True, out=[path])
+            engine.call("eval", code=geometry, scene=True, strict=True, out=[abs_path])
             if not (self.stack.directory / path).is_file():
-                engine.call("export", scene=True, path=path)
+                engine.call("export", scene=True, path=abs_path)
         self.files["cad"] = path
 
     def make_visual(self) -> None:
@@ -334,10 +338,10 @@ class Request:
             raise ConditioningError("conditioning preference must start with a Hullyeah pipe")
         with self._checkout_or_client("hullyeah") as engine:
             try:
-                engine.call("eval", code=f'asset = load("{self.files["cad"]}") {condition}', strict=True)
+                engine.call("eval", code=f'asset = load("{self._abs(self.files["cad"])}") {condition}', strict=True)
             except ValueError as error:
                 raise ConditioningError(str(error)) from error
-            engine.call("export", path=path)
+            engine.call("export", path=self._abs(path))
         self.files["visual"] = path
 
     def make_animated(self) -> None:
@@ -346,9 +350,9 @@ class Request:
         with self._checkout_or_client("bonedry") as engine:
             engine.call(
                 "eval",
-                code=f'assembly = load("{self.files["visual"]}")\n{motion_source}',
+                code=f'assembly = load("{self._abs(self.files["visual"])}")\n{motion_source}',
                 strict=True,
-                out=[motion],
+                out=[self._abs(motion)],
             )
         root = self.stack.directory
         self.clip = bind_clip(root / self.files["visual"], root / motion, root / output)
@@ -390,12 +394,12 @@ class Request:
         engine = self.stack.client("jolteon")
         if self.stack.loaded != (animated, world, offset):
             engine.call("tx", action="reset")
-            scenery = f'import("{world}",as="environment")\n' if world else ""
+            scenery = f'import("{self._abs(world)}",as="environment")\n' if world else ""
             if world and any(offset):
                 scenery += f"world | move({offset[0]},{offset[1]},{offset[2]})\n"
             engine.call(
                 "eval",
-                code=scenery + f'import("{animated}",as="stack-visual")\ncamera(fov=36) | frame(fill=0.62)\n{LIGHTS}',
+                code=scenery + f'import("{self._abs(animated)}",as="stack-visual")\ncamera(fov=36) | frame(fill=0.62)\n{LIGHTS}',
                 strict=True,
             )
             engine.call("tx", action="checkpoint", tag="rest")
@@ -408,7 +412,7 @@ class Request:
         )
         log = engine.call("eval", code=source, strict=True)
         path = self.path(f"view-{len(self.previews)}.png")
-        engine.call("export", path=path)
+        engine.call("export", path=self._abs(path))
         verify_preview(self.stack.directory / path, log)
         self.previews[key] = path
         self.stack.preview_cache[cache_key] = path
@@ -426,12 +430,13 @@ class Request:
         """Render one keyframe in an isolated/pooled Jolteon worker for concurrent fan-out."""
         tracks, children, _ = self.clip
         animated = self.files["animated"]
-        scenery = f'import("{world}",as="environment")\n' if world else ""
+        abs_rel = self._abs(rel_path)
+        scenery = f'import("{self._abs(world)}",as="environment")\n' if world else ""
         if world and any(offset):
             scenery += f"world | move({offset[0]},{offset[1]},{offset[2]})\n"
         code = (
             scenery
-            + f'import("{animated}",as="stack-visual")\n'
+            + f'import("{self._abs(animated)}",as="stack-visual")\n'
             + f"{LIGHTS}\n"
             + f"camera(fov=36) | frame(fill=0.62,az={azimuth},el=25)\n"
             + pose_code(tracks, children, frame)
@@ -441,7 +446,7 @@ class Request:
         if pool is not None:
             with pool.checkout("jolteon") as engine:
                 log = engine.call("eval", code=code, strict=True)
-                engine.call("export", path=rel_path)
+                engine.call("export", path=abs_rel)
         else:
             listener = (
                 None
@@ -451,7 +456,7 @@ class Request:
             client = Client(self.stack.registry.command_for("jolteon"), self.stack.directory, listener)
             try:
                 log = client.call("eval", code=code, strict=True)
-                client.call("export", path=rel_path)
+                client.call("export", path=abs_rel)
             finally:
                 client.close()
         verify_preview(self.stack.directory / rel_path, log)

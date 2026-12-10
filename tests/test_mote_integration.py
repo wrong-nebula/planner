@@ -438,6 +438,36 @@ class RealMoteRuntimeIntegrationTest(unittest.TestCase):
         self.assertEqual(bob["revision"], 1)
         self.assertNotEqual(ada["products"]["solid"]["sha256"], bob["products"]["solid"]["sha256"])
 
+        # 6b. Multi-session rigid mechanism recipe isolation (regression for shared WorkerPool cwd anchoring)
+        hinge_geom = (FIXTURES / "hinge.sculta").read_text(encoding="utf-8")
+        hinge_motion = (FIXTURES / "hinge.bd").read_text(encoding="utf-8")
+        r_rig_a, err_a = m_mcp.use(
+            "wrong-planner",
+            "achieve",
+            {
+                "session": "rigid_ada",
+                "goals": ["animated", "preview"],
+                "geometry": hinge_geom,
+                "motion": hinge_motion,
+                "frames": [0, 24],
+            },
+        )
+        self.assertFalse(err_a, r_rig_a)
+        rig_a = json.loads(r_rig_a)
+        self.assertEqual(rig_a["session"], "rigid_ada")
+        self.assertEqual(rig_a["verified"]["samples_matching_motion_per_link"], 25)
+        self.assertTrue((Path(rig_a["directory"]) / rig_a["files"]["animated"]).is_file())
+        self.assertIn("/sessions/rigid_ada", rig_a["directory"])
+
+        # Follow-up orbit on rigid_ada reuses animated & expands preview cache cleanly
+        r_rig_a2, err_a2 = m_mcp.use(
+            "wrong-planner",
+            "achieve",
+            {"session": "rigid_ada", "revision": rig_a["revision"], "goals": ["preview"], "azimuth": 60, "frames": [0, 12, 24]},
+        )
+        self.assertFalse(err_a2, r_rig_a2)
+        self.assertNotIn("animated", json.loads(r_rig_a2)["ran"])
+
         # 7. Verify mote.mcp.close_all() leaves ZERO orphaned Rust engine subprocesses
         gw_pid = m_mcp._live["wrong-planner"].transport.proc.pid
         engine_pids = _child_pids(gw_pid)
