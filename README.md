@@ -46,6 +46,7 @@ Optional flags:
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 bench/soak_workers.py --rounds 50
 python3 bench/bench_planner.py
 python3 bench/bench_workflows.py --rounds 7
 python3 bench/eval_planner_ax.py --self-test --suite all

@@ -9,7 +9,7 @@ description = "Parallel cross-engine Goal Planner (`achieve` stdio MCP gateway) 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT OR Apache-2.0" }
-authors = [{ name = "WrongNebula", url = "https://wrong.systems" }]
+authors = [{ name = "WrongNebula" }]
 dependencies = []
 
 [project.urls]

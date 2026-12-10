@@ -270,6 +270,7 @@ class Request:
 
     def ensure_folder(self) -> Path:
         if self.folder is None:
+            self.stack.directory.mkdir(parents=True, exist_ok=True)
             self.folder = Path(tempfile.mkdtemp(prefix="work-", dir=self.stack.directory))
         return self.folder
 
