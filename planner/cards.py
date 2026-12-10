@@ -9,6 +9,7 @@ PLANNER_WIRING_CARD: dict[str, Any] = {
     "incremental": 'Session persists products, inputs, revision, and SHA-256 CAS. On follow-up turns send only changed products with revision:<last> and receipt:"changed".',
     "typed_alternatives": 'Goal entries in products may be a single producer object or an array of alternative producers tagged with "kind": "cad"|"conditioned"|"skinned", pruned by downstream "requires": {"<dep>": "<kind>"}.',
     "rigid_recipe": 'For articulated multi-part CAD needing UVs + ORM maps + UCX_* hulls + animation + verified renders, use top-level geometry + motion with goals:["animated","preview"].',
+    "multi_session": 'For shared multi-user gateways (such as `mote serve`), pass "session": "<user_id>" to isolate revision, product state, and output folders while sharing one warm WorkerPool.',
 }
 
 ENGINE_CARDS: dict[str, dict[str, str]] = {

@@ -1,6 +1,6 @@
 {
   "name": "@wrong-nebula/planner",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Parallel cross-engine Goal Planner (achieve stdio MCP gateway) for Clipen, Sculta, Hullyeah, BoneDry, Jolteon, and Rootcause.",
   "license": "MIT OR Apache-2.0",
   "homepage": "https://wrong.systems/planner",

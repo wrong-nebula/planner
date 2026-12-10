@@ -1,7 +1,7 @@
 {
   "name": "wrong-planner",
   "displayName": "Wrong.Systems Goal Planner",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Parallel cross-engine Goal Planner (`achieve` MCP gateway) resolving 2D and 3D deliverable DAGs backward across Clipen, Sculta, Hullyeah, BoneDry, Jolteon, and Rootcause with persistent worker pools and early-cutoff SHA-256 caching.",
   "author": {
     "name": "WrongNebula",

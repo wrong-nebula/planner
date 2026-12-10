@@ -77,9 +77,8 @@ def _discover_binary(engine: str) -> EngineBinary:
             (repos / "sculta" / "target" / "release" / "sculta-mcp", ()),
             (repos / "forma" / "target" / "release" / "sculta-mcp", ()),
             (repos / "forma" / "target" / "release" / "forma-mcp", ()),
+            (repos / "angelo" / "bin" / "sculta-mcp", ()),
         ])
-        if not explicit_repos:
-            local_candidates.append((repos / "angelo" / "bin" / "sculta-mcp", ()))
     elif canon == "clipen":
         local_candidates.extend([
             (repos / "clipen" / "target" / "release" / "clipen-mcp", ()),
@@ -90,9 +89,10 @@ def _discover_binary(engine: str) -> EngineBinary:
     elif canon == "bonedry":
         local_candidates.append((repos / "bonedry" / "target" / "release" / "bonedry", ("mcp",)))
     elif canon == "jolteon":
-        local_candidates.append((repos / "jolteon" / "target" / "release" / "jolteon-mcp", ()))
-        if not explicit_repos:
-            local_candidates.append((repos / "angelo" / "bin" / "jolteon-mcp", ()))
+        local_candidates.extend([
+            (repos / "jolteon" / "target" / "release" / "jolteon-mcp", ()),
+            (repos / "angelo" / "bin" / "jolteon-mcp", ()),
+        ])
     elif canon == "rootcause":
         local_candidates.append((repos / "rootcause" / "target" / "release" / "rootcause", ("mcp",)))
 
@@ -106,6 +106,8 @@ def _discover_binary(engine: str) -> EngineBinary:
         path_probes.extend([("sculta-mcp", ()), ("forma-mcp", ())])
     elif canon == "clipen":
         path_probes.extend([("clipen-mcp", ()), ("clipen", ("mcp",))])
+    elif canon == "hullyeah":
+        path_probes.extend([("hullyeah-mcp", ()), ("hullyeah-3d-mcp", ())])
     elif canon in ("bonedry", "rootcause"):
         path_probes.extend([(f"{canon}-mcp", ()), (canon, ("mcp",))])
     else:
