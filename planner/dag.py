@@ -287,8 +287,10 @@ def output_files(spec: dict[str, Any]) -> dict[str, str]:
     if not isinstance(value, dict):
         raise ValueError("output must name a file or map slots to files")
     for slot, filename in value.items():
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", slot) or not isinstance(filename, str):
+        if not isinstance(slot, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", slot) or not isinstance(filename, str):
             raise ValueError("invalid output slot or filename")
+        if "\x00" in filename or not filename.strip():
+            raise ValueError(f"output must be a relative product file: {filename!r}")
         path = Path(filename)
         if not path.parts or path.is_absolute() or ".." in path.parts or "${" in filename:
             raise ValueError(f"output must be a relative product file: {filename}")

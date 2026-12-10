@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.1",
+    "render_res": [
+      256,
+      256
+    ],
+    "rounds": 5
+  },
+  "prompt_budgets": {
+    "planner-only": {
+      "servers": [
+        "wrong-planner"
+      ],
+      "tools": [
+        "bash",
+        "read",
+        "edit",
+        "mcp"
+      ],
+      "body_chars": 1191,
+      "tool_schemas_chars": 1416,
+      "fixed_prompt_chars": 5871,
+      "est_fixed_tokens": 1545,
+      "skills_on_disk_chars": 12856,
+      "skills_in_prompt_chars": 0
+    },
+    "per-engine-direct": {
+      "servers": [
+        "clipen",
+        "sculta",
+        "hullyeah",
+        "bonedry",
+        "jolteon",
+        "rootcause"
+      ],
+      "tools": [
+        "bash",
+        "read",
+        "edit",
+        "mcp"
+      ],
+      "body_chars": 487,
+      "tool_schemas_chars": 1416,
+      "fixed_prompt_chars": 5207,
+      "est_fixed_tokens": 1370,
+      "skills_on_disk_chars": 12856,
+      "skills_in_prompt_chars": 0
+    },
+    "hybrid": {
+      "servers": [
+        "wrong-planner",
+        "sculta",
+        "wrong-systems"
+      ],
+      "tools": [
+        "bash",
+        "read",
+        "edit",
+        "mcp"
+      ],
+      "body_chars": 1351,
+      "tool_schemas_chars": 1416,
+      "fixed_prompt_chars": 6054,
+      "est_fixed_tokens": 1593,
+      "skills_on_disk_chars": 12856,
+      "skills_in_prompt_chars": 0
+    },
+    "mote-serve": {
+      "servers": [
+        "wrong-planner"
+      ],
+      "tools": [
+        "bash",
+        "read",
+        "edit",
+        "mcp"
+      ],
+      "body_chars": 1446,
+      "tool_schemas_chars": 1416,
+      "fixed_prompt_chars": 6126,
+      "est_fixed_tokens": 1612,
+      "skills_on_disk_chars": 12856,
+      "skills_in_prompt_chars": 0
+    },
+    "locked-down": {
+      "servers": [
+        "wrong-planner"
+      ],
+      "tools": [
+        "mcp",
+        "read"
+      ],
+      "body_chars": 1337,
+      "tool_schemas_chars": 598,
+      "fixed_prompt_chars": 5199,
+      "est_fixed_tokens": 1368,
+      "skills_on_disk_chars": 12856,
+      "skills_in_prompt_chars": 0
+    },
+    "_baselines": {
+      "naive_eager_6_engine_mcp_schemas_chars": 13229,
+      "naive_eager_6_engine_mcp_schemas_tokens": 3481,
+      "naive_eager_6_engine_tool_count": 24,
+      "mote_lazy_mcp_savings_x": 3.25
+    }
+  },
+  "workflows": {
+    "M1": {
+      "planner_only": {
+        "mcp_calls_per_build": 1,
+        "cold_first_turn_ms": 112.51,
+        "steady_build_ms": 10.15,
+        "leaf_edit_ms": 8.2,
+        "early_cutoff_ms": 1.41,
+        "cas_revert_ms": 0.42,
+        "live_procs": 3,
+        "rss_mb": 56.7
+      },
+      "planner_unpooled": {
+        "mcp_calls_per_build": 1,
+        "steady_build_ms": 60.44,
+        "live_procs": 1,
+        "rss_mb": 24.48
+      },
+      "per_engine_direct": {
+        "mcp_calls_per_build": 5,
+        "cold_first_turn_ms": 25.81,
+        "steady_build_ms": 13.23,
+        "live_procs": 2,
+        "rss_mb": 27.25
+      },
+      "speedup_planner_vs_direct": 1.3
+    },
+    "M2": {
+      "planner_only": {
+        "mcp_calls_per_build": 1,
+        "cold_first_turn_ms": 146.77,
+        "steady_build_ms": 16.6,
+        "leaf_edit_ms": 12.73,
+        "early_cutoff_ms": 3.15,
+        "cas_revert_ms": 0.61,
+        "live_procs": 4,
+        "rss_mb": 63.05
+      },
+      "planner_unpooled": {
+        "mcp_calls_per_build": 1,
+        "steady_build_ms": 37.59,
+        "live_procs": 1,
+        "rss_mb": 24.25
+      },
+      "per_engine_direct": {
+        "mcp_calls_per_build": 9,
+        "cold_first_turn_ms": 29.92,
+        "steady_build_ms": 10.91,
+        "live_procs": 3,
+        "rss_mb": 29.36
+      },
+      "speedup_planner_vs_direct": 0.66
+    },
+    "M3": {
+      "planner_only": {
+        "mcp_calls_per_build": 1,
+        "cold_first_turn_ms": 98.38,
+        "steady_build_ms": 14.17,
+        "leaf_edit_ms": 7.48,
+        "early_cutoff_ms": 1.51,
+        "cas_revert_ms": 0.46,
+        "live_procs": 4,
+        "rss_mb": 55.72
+      },
+      "planner_unpooled": {
+        "mcp_calls_per_build": 1,
+        "steady_build_ms": 41.59,
+        "live_procs": 1,
+        "rss_mb": 23.84
+      },
+      "per_engine_direct": {
+        "mcp_calls_per_build": 10,
+        "cold_first_turn_ms": 31.63,
+        "steady_build_ms": 12.64,
+        "live_procs": 3,
+        "rss_mb": 25.2
+      },
+      "speedup_planner_vs_direct": 0.89
+    },
+    "M4": {
+      "planner_only": {
+        "mcp_calls_per_build": 1,
+        "cold_first_turn_ms": 174.74,
+        "steady_build_ms": 97.08,
+        "leaf_edit_ms": 19.06,
+        "early_cutoff_ms": 1.64,
+        "cas_revert_ms": 0.69,
+        "live_procs": 6,
+        "rss_mb": 93.48
+      },
+      "planner_unpooled": {
+        "mcp_calls_per_build": 1,
+        "steady_build_ms": 113.23,
+        "live_procs": 1,
+        "rss_mb": 26.69
+      },
+      "per_engine_direct": {
+        "mcp_calls_per_build": 12,
+        "cold_first_turn_ms": 110.97,
+        "steady_build_ms": 101.02,
+        "live_procs": 4,
+        "rss_mb": 56.75
+      },
+      "speedup_planner_vs_direct": 1.04
+    },
+    "M5": {
+      "planner_only": {
+        "mcp_calls_per_build": 1,
+        "cold_first_turn_ms": 204.98,
+        "steady_build_ms": 127.93,
+        "leaf_edit_ms": 20.25,
+        "early_cutoff_ms": 2.29,
+        "cas_revert_ms": 0.72,
+        "live_procs": 7,
+        "rss_mb": 111.31
+      },
+      "planner_unpooled": {
+        "mcp_calls_per_build": 1,
+        "steady_build_ms": 128.51,
+        "live_procs": 1,
+        "rss_mb": 27.22
+      },
+      "per_engine_direct": {
+        "mcp_calls_per_build": 16,
+        "cold_first_turn_ms": 191.79,
+        "steady_build_ms": 156.09,
+        "live_procs": 6,
+        "rss_mb": 66.33
+      },
+      "speedup_planner_vs_direct": 1.22
+    }
+  },
+  "multisession_scaling": {
+    "1_users": {
+      "mux_cold_ms": 27.9,
+      "iso_cold_ms": 24.86,
+      "mux_leaf_ms": 7.12,
+      "iso_leaf_ms": 6.92,
+      "mux_engine_spawns": 2,
+      "mux_engine_reuses": 1,
+      "iso_engine_spawns": 2,
+      "spawn_reduction_x": 1.0
+    },
+    "4_users": {
+      "mux_cold_ms": 40.97,
+      "iso_cold_ms": 76.76,
+      "mux_leaf_ms": 18.04,
+      "iso_leaf_ms": 57.76,
+      "mux_engine_spawns": 8,
+      "mux_engine_reuses": 4,
+      "iso_engine_spawns": 8,
+      "spawn_reduction_x": 1.0
+    },
+    "8_users": {
+      "mux_cold_ms": 133.72,
+      "iso_cold_ms": 194.42,
+      "mux_leaf_ms": 62.94,
+      "iso_leaf_ms": 40.46,
+      "mux_engine_spawns": 16,
+      "mux_engine_reuses": 8,
+      "iso_engine_spawns": 16,
+      "spawn_reduction_x": 1.0
+    }
+  },
+  "retrieval": {
+    "mote_recall_median_ms": 4.76,
+    "mote_recall_hits": "5/5",
+    "jit_router_median_ms": 0.616,
+    "jit_router_hits": "5/5"
+  }
+}

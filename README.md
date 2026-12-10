@@ -40,15 +40,32 @@ Optional flags:
 - **Parallel wave execution:** Independent branches run concurrently through a deadlock-free Kahn ready-queue while `ran` preserves deterministic topological order.
 - **Persistent MCP worker pool:** Keeps hot engine processes per backend (`tx` reset on checkout; automatic teardown on error), cutting cold per-node overhead by up to 15×.
 - **Early-cutoff multi-revision CAS:** Cache keys fingerprint canonical specs, engine binaries, and referenced upstream `sha256` digests (excluding ephemeral paths), skipping downstream renders when upstream rebuilds emit identical bytes and hitting in `0 ms` across A → B → A toggles.
-- **Six-engine native coverage:** Supports Clipen multi-format exports (`.sculta`/`.forma`, `.svg`, `.ai`, `.pdf`, `.dxf`, `.png`) + `"script": "${profile:sculta}"` handoff into Sculta, Rootcause single-`.glb` `"code"` sugar or explicit `"calls"`, typed `kind`/`requires` contracts, `"receipt": "changed"` deltas, batched `{"catalog": ["sculta", "jolteon"]}`, and the verified rigid-assembly recipe (`cad`, `visual`, `animated`, `preview`, `world`, `scene_preview`).
+- **Six-engine native coverage:** Supports Clipen multi-format exports (`.sculta`/`.forma`, `.svg`, `.ai`, `.pdf`, `.dxf`, `.png`) + `"script": "${profile:sculta}"` handoff into Sculta, Rootcause single-`.glb` `"code"` sugar or explicit `"calls"`, typed `kind`/`requires` contracts, `"receipt": "changed"` deltas, batched `{"catalog": ["sculta", "jolteon"]}`, optional `"session"` multiplexing for multi-user servers (`mote serve`), clean `SIGTERM` worker teardown, and the verified rigid-assembly recipe (`cad`, `visual`, `animated`, `preview`, `world`, `scene_preview`).
+
+## Using with `mote` (`github.com/slavingia/mote`)
+
+Scaffold a ready-to-run `MOTE_HOME` (`mcp.json`, `config.json`, `SOUL.md`, prompt-cached `BODY.md` routing table, and seeded `skills/wrong-systems/` searchable via `mote recall`):
+
+```sh
+python3 gateway.py mote-init --dir ~/.mote --variant planner-only
+```
+
+Supported `--variant` profiles:
+- `planner-only` *(default)* — 1 pooled `wrong-planner` stdio server (all 6 engines + parallel DAGs + SHA-256 CAS).
+- `mote-serve` — `planner-only` + per-user `"session"` multiplexing and `mote state display` live render updates for `mote serve`.
+- `locked-down` — `tools: ["mcp", "read"]` (no shell/file editing) for safe hosted embedding (`~1,368` fixed tokens/step).
+- `hybrid` — `wrong-planner` + direct `sculta` + remote `https://wrong.systems/mcp`.
+- `per-engine-direct` — 6 direct native engine MCP servers (baseline comparison).
 
 ## Tests & Benchmarks
 
 ```sh
 python3 -m unittest discover -s tests -v
+python3 tests/test_mote_fuzz_workflows.py --seed 42
 python3 bench/soak_workers.py --rounds 50
 python3 bench/bench_planner.py
 python3 bench/bench_workflows.py --rounds 7
+python3 bench/bench_mote_variants.py --rounds 5
 python3 bench/eval_planner_ax.py --self-test --suite all
 ```
 
@@ -99,3 +116,18 @@ Evaluates 4 six-turn mixed sessions (`24` turns/arm: `16` zero-engine-name natur
 | **3-Model Combined** | `layer1_fast` | `0/12` | `28/72` | `24/60` | `0/24` | `249` | `119` | `1,688,976` | — |
 | **3-Model Combined** | `eager_all_skills` | `1/12` | `36/72` | `31/60` | `0/24` | `210` | `73` | `5,318,536` | — |
 | **3-Model Combined** | **`unified_jit` (v1.3.2)** | **`11/12`** | **`70/72`** | **`58/60`** | **`0/24`** | **`156`** | **`9`** | **`672,982` (`7.90×` less)** | — |
+
+### `mote` Integration Variants Benchmark (`bench/mote_variants_results.json`)
+
+Measured against real `slavingia/mote` (`mote.mcp`, `mote.recall`, `mote.serve`) and all 6 native Rust binaries at `256×256` across 5 scored rounds (medians in ms):
+
+| Workflow | MCP Calls (`planner` vs `direct`) | `planner-only` Steady | `per-engine-direct` Steady | Leaf Edit | Early Cutoff | CAS Revert |
+|---|---:|---:|---:|---:|---:|---:|
+| `M1` 2-engine Sculta → Jolteon | **`1`** vs `5` | **`10.15`** (`1.30×`) | `13.23` | `8.20` | `1.41` | `0.42` |
+| `M2` 3-engine Clipen → Sculta → Jolteon | **`1`** vs `9` | `16.60` | `10.91` | `12.73` | `3.15` | `0.61` |
+| `M3` 4-stage Hullyeah `load_scene` | **`1`** vs `10` | `14.17` | `12.64` | `7.48` | `1.51` | `0.46` |
+| `M4` 5-node parallel fan-out | **`1`** vs `12` | **`97.08`** (`1.04×`) | `101.02` | `19.06` | `1.64` | `0.69` |
+| `M5` All-6-engine showcase | **`1`** vs `16` | **`127.93`** (`1.22×`) | `156.09` | **`20.25`** (`7.7×`) | **`2.29`** (`68×`) | **`0.72`** (`217×`) |
+
+- **Prompt budget:** `1,368–1,612` est. fixed tokens (`3.12×–3.67×` less than eager 6-engine MCP preloading at `+3,481` tokens/request; `0` prompt tokens for `12.9 KB` seeded skills).
+- **Multi-user `mote serve`:** Multiplexed `"session"` over 1 pooled gateway runs `4` concurrent users in `40.97 ms` cold / `18.04 ms` leaf edit vs `76.76 ms` / `57.76 ms` (`1.87×–3.20×` faster) for isolated per-user gateways.
