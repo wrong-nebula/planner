@@ -41,7 +41,7 @@ class Client:
             {
                 "protocolVersion": "2024-11-05",
                 "capabilities": {},
-                "clientInfo": {"name": "goal-planner", "version": "0.2.0"},
+                "clientInfo": {"name": "goal-planner", "version": "0.2.1"},
             },
         )
         self.send({"jsonrpc": "2.0", "method": "notifications/initialized"})

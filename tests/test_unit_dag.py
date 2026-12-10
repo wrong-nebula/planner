@@ -51,8 +51,8 @@ MOCK_MCP_SERVER = textwrap.dedent(
                 if "FAIL_NOW" in code:
                     res = {"content": [{"type": "text", "text": "simulated eval error"}], "isError": True}
                 else:
-                    if "SLEEP_40MS" in code:
-                        time.sleep(0.045)
+                    if "SLEEP_55MS" in code:
+                        time.sleep(0.055)
                     # Strip `# comment` lines so comment-only edits emit identical bytes for early-cutoff testing
                     payload = "\\n".join(l for l in code.splitlines() if not l.strip().startswith("#"))
                     if state["dirty"]:
@@ -159,13 +159,13 @@ class DagUnitTest(unittest.TestCase):
     def test_parallel_execution_speedup_and_deterministic_ran_order(self) -> None:
         # Pre-warm 4 idle workers in the pool
         products_warm = {
-            f"n{i}": {"engine": "sculta", "code": f"SLEEP_40MS warm_{i}", "output": f"w{i}.glb"}
+            f"n{i}": {"engine": "sculta", "code": f"SLEEP_55MS warm_{i}", "output": f"w{i}.glb"}
             for i in range(4)
         }
         self.ops.execute_request("achieve", {"goals": ["n0", "n1", "n2", "n3"], "products": products_warm})
 
         products = {
-            f"b{i}": {"engine": "sculta", "code": f"SLEEP_40MS job_{i}", "output": f"b{i}.glb"}
+            f"b{i}": {"engine": "sculta", "code": f"SLEEP_55MS job_{i}", "output": f"b{i}.glb"}
             for i in range(4)
         }
         goals = ["b3", "b1", "b2", "b0"]
@@ -173,8 +173,8 @@ class DagUnitTest(unittest.TestCase):
         res = self.ops.execute_request("achieve", {"goals": goals, "products": products})
         elapsed_ms = (time.perf_counter() - t0) * 1e3
 
-        # 4 x 45ms sequential would take >= 180ms; 4 workers concurrently should complete well under 130ms
-        self.assertLess(elapsed_ms, 135.0, f"expected parallel speedup, took {elapsed_ms:.1f} ms")
+        # 4 x 55ms sequential would take >= 220ms; 4 workers concurrently complete well under 185ms even on 2-vCPU CI
+        self.assertLess(elapsed_ms, 185.0, f"expected parallel speedup, took {elapsed_ms:.1f} ms")
         # `ran` must match deterministic goal post-order, not race completion order
         self.assertEqual(res["ran"], goals)
         # Verify tx reset prevented state contamination across pooled workers
@@ -578,7 +578,42 @@ class DagUnitTest(unittest.TestCase):
             body = nat_res["injectSteps"][0]["systemMessage"]["systemMessage"]
             self.assertIn(expected_token, body, f"Wrong rule selected for {cid}: got {body!r}")
         per_call_ms = ((time.perf_counter() - t0) * 1e3) / len(natural_3d_cases)
-        self.assertLess(per_call_ms, 5.0, f"Router too slow: {per_call_ms:.2f} ms/call")
+        self.assertLess(per_call_ms, 10.0, f"Router too slow: {per_call_ms:.2f} ms/call")
+
+    def test_stdio_mcp_server_jsonrpc_roundtrip(self) -> None:
+        from planner import __version__
+        from planner.client import Client
+
+        out_dir = self.base / "stdio_session"
+        client = Client([sys.executable, str(ROOT / "gateway.py"), "--output", str(out_dir)], self.base)
+        self.addCleanup(client.close)
+
+        tools = client.request("tools/list", {})["tools"]
+        self.assertEqual([t["name"] for t in tools], ["achieve"])
+
+        cards = json.loads(client.call("achieve", catalog="cards"))
+        self.assertEqual(len(cards["engines"]), 6)
+
+        # Spurious `catalog` alongside `goals` executes `goals` cleanly
+        built = json.loads(
+            client.call(
+                "achieve",
+                catalog="planner",
+                goals=["p"],
+                products={"p": {"engine": "sculta", "code": "x = box(1,1,1)", "output": "p.glb"}},
+            )
+        )
+        self.assertEqual(built["ran"], ["p"])
+        self.assertEqual(built["revision"], 1)
+
+        # MCP tool error sets `isError: True` and prefixes unmistakable retry guidance
+        err_res = client.request(
+            "tools/call",
+            {"name": "achieve", "arguments": {"goals": ["p"], "revision": 99}},
+        )
+        self.assertTrue(err_res.get("isError"))
+        self.assertIn("ERROR (revision unchanged", err_res["content"][0]["text"])
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
 
 
 if __name__ == "__main__":

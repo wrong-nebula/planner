@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify portability, JSON schemas, and version sync
+        run: |
+          ! grep -rn --exclude-dir=.git --exclude-dir=__pycache__ "/""Users/" .
+          node --check bin/wrong-planner.mjs
+          python - <<'PY'
+          import json, pathlib, re
+          import planner
+
+          root = pathlib.Path(".")
+          pkg = json.loads((root / "package.json").read_text(encoding="utf-8"))
+          plug = json.loads((root / "plugin" / "plugin.json").read_text(encoding="utf-8"))
+          json.loads((root / "plugin" / "hooks.json").read_text(encoding="utf-8"))
+          json.loads((root / "plugin" / "mcp_config.json").read_text(encoding="utf-8"))
+          rules = json.loads((root / "plugin" / "hooks" / "rules.yaml").read_text(encoding="utf-8"))
+          assert rules["schema_version"] and len(rules["rules"]) >= 6 and len(rules["cards"]) == 6
+
+          pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
+          m = re.search(r'^version\s*=\s*"([^"]+)"', pyproject, re.M)
+          assert m is not None
+          versions = {
+              "pyproject.toml": m.group(1),
+              "package.json": pkg["version"],
+              "plugin.json": plug["version"],
+              "planner.__version__": planner.__version__,
+          }
+          assert len(set(versions.values())) == 1, f"Version mismatch: {versions}"
+          PY
+
+      - name: Run unit, JIT router, and stdio MCP JSON-RPC test suite
+        run: python -m unittest discover -s tests -v
+
+      - name: Build & smoke-test pip wheel and Node CLI entrypoints
+        run: |
+          python -m pip install .
+          python - <<'PY'
+          import json, shutil, sys, tempfile
+          from pathlib import Path
+          import planner
+          from planner.client import Client
+
+          repo_root = Path.cwd()
+          for label, cmd in (
+              ("wrong-planner", [shutil.which("wrong-planner")]),
+              ("python -m planner", [sys.executable, "-m", "planner"]),
+              ("node bin/wrong-planner.mjs", ["node", str(repo_root / "bin" / "wrong-planner.mjs")]),
+          ):
+              assert cmd[0], f"Missing entrypoint for {label}"
+              with tempfile.TemporaryDirectory() as td:
+                  c = Client([*cmd, "--output", td], Path(td))
+                  try:
+                      tools = c.request("tools/list", {})["tools"]
+                      assert [t["name"] for t in tools] == ["achieve"], label
+                      cards = json.loads(c.call("achieve", catalog="cards"))
+                      assert set(cards["engines"]) == {
+                          "clipen", "sculta", "hullyeah", "bonedry", "jolteon", "rootcause"
+                      }, label
+                  finally:
+                      c.close()
+          print("All 3 CLI entrypoints verified at version", planner.__version__)
+          PY

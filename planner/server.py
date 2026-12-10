@@ -249,7 +249,7 @@ def serve_tools(tools: list[dict[str, Any]], actions: dict[str, Callable[..., An
                 result: Any = {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "goal-planner", "version": "0.2.0"},
+                    "serverInfo": {"name": "goal-planner", "version": "0.2.1"},
                 }
             elif method == "tools/list":
                 result = {"tools": tools}

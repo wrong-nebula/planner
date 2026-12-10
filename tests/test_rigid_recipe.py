@@ -13,7 +13,17 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 sys.path.insert(0, str(ROOT))
 
 from planner.client import Client
+from planner.engines import _discover_binary
 from planner.recipes import CONDITION, read_glb, validate_animated_asset, write_glb
+
+
+def _has_rigid_engines() -> bool:
+    try:
+        for eng in ("sculta", "hullyeah", "bonedry", "jolteon"):
+            _discover_binary(eng)
+        return True
+    except ValueError:
+        return False
 
 
 class RigidGatewayTest(unittest.TestCase):
@@ -32,6 +42,7 @@ class RigidGatewayTest(unittest.TestCase):
                 tools = client.request("tools/list", {})["tools"]
                 self.assertEqual([tool["name"] for tool in tools], expected)
 
+    @unittest.skipUnless(_has_rigid_engines(), "requires native rigid-stack engine MCP binaries")
     def test_recover_condition_then_reuse_verified_asset(self) -> None:
         client = self.connect()
 
@@ -85,6 +96,7 @@ class RigidGatewayTest(unittest.TestCase):
         self.assertEqual(five["ran"], ["preview"] * 5)
         self.assertEqual([(v["azimuth"], v["frame"]) for v in five["previews"]], [(55, f) for f in (0, 6, 12, 18, 24)])
 
+    @unittest.skipUnless(_has_rigid_engines(), "requires native rigid-stack engine MCP binaries")
     def test_scripted_workflow(self) -> None:
         client = self.connect("sdk")
         source = dict(
@@ -99,6 +111,7 @@ class RigidGatewayTest(unittest.TestCase):
         self.assertEqual([p["frame"] for p in second["previews"]], [0, 24])
 
 
+@unittest.skipUnless(_has_rigid_engines(), "requires native rigid-stack engine MCP binaries")
 class ConditionTest(unittest.TestCase):
     def setUp(self) -> None:
         temp = tempfile.TemporaryDirectory()

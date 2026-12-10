@@ -17,6 +17,17 @@ FIXTURES = Path(__file__).resolve().parent / "fixtures"
 sys.path.insert(0, str(ROOT))
 
 from planner.client import Client
+from planner.engines import ENGINES, _discover_binary
+
+
+def _has_all_native_engines() -> bool:
+    try:
+        for eng in ENGINES:
+            _discover_binary(eng)
+        return True
+    except ValueError:
+        return False
+
 
 BOX = {"engine": "sculta", "code": "part = box(1,2,0.5)", "output": "shape.glb"}
 FORMA_BOX = {"engine": "forma", "code": "part = box(1,2,0.5)", "output": "shape.glb"}
@@ -32,6 +43,7 @@ TREE = {
 }
 
 
+@unittest.skipUnless(_has_all_native_engines(), "requires all 6 native engine MCP binaries")
 class NativeGoalsTest(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
