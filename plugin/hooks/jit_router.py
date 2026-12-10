@@ -224,6 +224,7 @@ def route_payload(payload: dict[str, Any], rules_path: Path = DEFAULT_RULES_PATH
 
     lines: list[str] = []
     excluded_ids: set[str] = set()
+    suppress_cards = False
     for rid in selected_rule_ids:
         if len(lines) >= max_rules:
             break
@@ -232,25 +233,28 @@ def route_payload(payload: dict[str, Any], rules_path: Path = DEFAULT_RULES_PATH
         rule = rule_by_id.get(rid)
         if rule is None:
             continue
+        excluded_ids.update(rule.get("excludes", ()))
+        if rule.get("suppress_cards"):
+            suppress_cards = True
         rule_cd = int(rule.get("cooldown_turns", cooldown))
         prev = last_fired.get(f"rule:{rid}")
         if prev is not None and (turn - prev) < rule_cd:
             continue
         lines.append(rule["reminder"])
         last_fired[f"rule:{rid}"] = turn
-        excluded_ids.update(rule.get("excludes", ()))
 
     card_lines: list[str] = []
-    for cid in selected_card_ids:
-        if len(card_lines) >= max_cards:
-            break
-        prev = last_fired.get(f"card:{cid}")
-        if prev is not None and (turn - prev) < cooldown:
-            continue
-        card = cards_map.get(cid)
-        if card is not None:
-            card_lines.append("- " + card["text"])
-            last_fired[f"card:{cid}"] = turn
+    if not suppress_cards:
+        for cid in selected_card_ids:
+            if len(card_lines) >= max_cards:
+                break
+            prev = last_fired.get(f"card:{cid}")
+            if prev is not None and (turn - prev) < cooldown:
+                continue
+            card = cards_map.get(cid)
+            if card is not None:
+                card_lines.append("- " + card["text"])
+                last_fired[f"card:{cid}"] = turn
 
     state["turn"] = turn
     state["last_fired"] = last_fired

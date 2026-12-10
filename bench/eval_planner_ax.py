@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
+import http.client
 import json
 import os
 from pathlib import Path
@@ -147,7 +148,7 @@ def _collect_receipt_files(receipt: dict[str, Any]) -> list[Path]:
 def _last_ok_receipt(journal: list[dict[str, Any]]) -> dict[str, Any] | None:
     for entry in reversed(journal):
         if entry["tool"] == "achieve" and entry["ok"] and isinstance(entry.get("receipt"), dict):
-            if "catalog" not in entry["args"] and not entry["args"].get("plan_only"):
+            if ("catalog" not in entry["args"] or "goals" in entry["args"]) and not entry["args"].get("plan_only"):
                 return entry["receipt"]
     return None
 
@@ -1991,7 +1992,7 @@ def _call_chat_completions(
                 time.sleep(3.0 * (attempt + 1))
                 continue
             raise RuntimeError(f"LLM HTTP {exc.code}: {body}") from exc
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, OSError) as exc:
             if attempt < 4:
                 time.sleep(2.5 * (attempt + 1))
                 continue
@@ -2193,7 +2194,7 @@ def run_trial(
                             res = client.request("tools/call", {"name": fn_name, "arguments": fn_args})
                             engine_rpc_ms += (time.perf_counter() - t_rpc) * 1e3
                             achieve_calls += 1
-                            if "catalog" in fn_args:
+                            if "catalog" in fn_args and "goals" not in fn_args:
                                 catalog_calls += 1
                             is_err = bool(res.get("isError"))
                             if is_err:

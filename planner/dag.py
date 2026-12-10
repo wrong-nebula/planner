@@ -95,7 +95,7 @@ GRAPH_FIELDS: dict[str, Any] = {
     },
     "plan_only": {
         "type": "boolean",
-        "description": "Return the selected dependency plan without execution or revision changes.",
+        "description": "Dry-run dependency plan ONLY without building files (omit when producing artifacts).",
     },
     "receipt": {
         "enum": ["all", "changed"],
@@ -106,8 +106,11 @@ GRAPH_FIELDS: dict[str, Any] = {
         "description": "Rebuild reachable native products even if cached.",
     },
     "catalog": {
-        "enum": ["planner", "cards", "all", *SCHEMA_ENGINES],
-        "description": "Use by itself for planner examples, compact 6-engine Pipe cards ('cards'), or native tool schemas.",
+        "oneOf": [
+            {"enum": ["planner", "cards", "all", *SCHEMA_ENGINES]},
+            {"type": "array", "minItems": 1, "items": {"enum": list(SCHEMA_ENGINES)}},
+        ],
+        "description": "Standalone schema lookup ONLY (omit catalog whenever goals is provided).",
     },
 }
 
@@ -119,14 +122,72 @@ USAGE = "Example: " + json.dumps(EXAMPLE, separators=(",", ":")) + '. For exampl
 
 _ALLOWED_SPEC_KEYS = {"engine", "code", "script", "script_path", "calls", "output", "png_size", "kind", "requires"}
 _REL_LOAD_IN_CODE = re.compile(r'\b(?:load|load_scene|load_solid|import)\(\s*"(?!/|\$\{)')
+_RAW_FILE_LOAD = re.compile(r'\b(load|load_scene|load_solid|import)(\(\s*)"([^"$/\n]+)"')
 _JOLTEON_BAD_LOAD = re.compile(r'\bload(?:_scene|_solid)?\s*\(\s*"\$\{')
 _JOLTEON_BAD_CAMERA_ANGLES = re.compile(r"\bcamera\s*\([^)]*\b(?:az|azimuth|el|elevation)\s*=")
 _JOLTEON_UNPIPED_FRAME = re.compile(r"(?:^|[;\n])\s*frame\s*\(")
 _NON_JOLTEON_BAD_IMPORT = re.compile(r'\bimport\s*\(\s*"\$\{')
 _JOLTEON_RENDER_CALL = re.compile(r"\brender\s*\(([^)]*)\)")
-_INLINE_EXPORT_CALL = re.compile(r"(?:^|[;\n])\s*export\s*\(")
+_INLINE_EXPORT_CALL = re.compile(r"(?:^|[;\n])\s*(?:export|\.[A-Za-z_]*save[A-Za-z_]*)\s*\(")
+_DOT_ATTR_ASSIGN = re.compile(r"(?:^|[;\n])\s*[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*\s*=")
 _BARE_IDENT_LINE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _BARE_ALIAS_LINE = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)\s*=\s*([A-Za-z_][A-Za-z0-9_]*)")
+
+
+def normalize_pipe_quotes(code: str) -> str:
+    """Convert non-comment single-quoted Pipe DSL string literals ('...') to double-quoted ("...")."""
+    if "'" not in code:
+        return code
+    out: list[str] = []
+    i = 0
+    n = len(code)
+    while i < n:
+        ch = code[i]
+        if ch == "#":
+            nl = code.find("\n", i)
+            if nl == -1:
+                out.append(code[i:])
+                break
+            out.append(code[i : nl + 1])
+            i = nl + 1
+        elif ch == '"':
+            j = i + 1
+            while j < n:
+                if code[j] == "\\" and j + 1 < n:
+                    j += 2
+                    continue
+                if code[j] in ('"', "\n"):
+                    if code[j] == '"':
+                        j += 1
+                    break
+                j += 1
+            out.append(code[i:j])
+            i = j
+        elif ch == "'":
+            j = i + 1
+            inner: list[str] = []
+            closed = False
+            while j < n and code[j] != "\n":
+                if code[j] == "\\" and j + 1 < n and code[j + 1] in ("'", "\\"):
+                    inner.append("'" if code[j + 1] == "'" else "\\\\")
+                    j += 2
+                    continue
+                if code[j] == "'":
+                    closed = True
+                    j += 1
+                    break
+                inner.append('\\"' if code[j] == '"' else code[j])
+                j += 1
+            if closed:
+                out.append('"' + "".join(inner) + '"')
+                i = j
+            else:
+                out.append(ch)
+                i += 1
+        else:
+            out.append(ch)
+            i += 1
+    return "".join(out)
 
 
 def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
@@ -166,6 +227,11 @@ def _check_code_ax_hints(canon: str, spec: dict[str, Any]) -> None:
             )
             raise ValueError(f"{canon} uses {verb}, not import(\"${{goal}}\")")
         if canon == "sculta":
+            if _DOT_ATTR_ASSIGN.search(code):
+                raise ValueError(
+                    'Sculta does not use attribute assignment like "part.material = ..."; '
+                    'pipe into mat() instead: part = box(1,1,1) | mat("steel", color=(0.6,0.7,0.8), metallic=0.8, roughness=0.3)'
+                )
             for raw_line in code.splitlines():
                 stripped = raw_line.strip().rstrip(";")
                 m = _BARE_ALIAS_LINE.fullmatch(stripped)
@@ -354,11 +420,70 @@ class ProductPlan:
                 if not NAME.fullmatch(name):
                     raise ValueError(f"invalid goal name {name!r}")
                 if table is self.definitions:
-                    choices = value if isinstance(value, list) else [value]
-                    if not choices:
+                    if name in self.definitions and isinstance(value, dict):
+                        if value.get("input") == f"${{{name}}}" and not any(
+                            k in value for k in ("code", "script", "script_path", "calls")
+                        ):
+                            continue
+                        existing = self.definitions[name]
+                        existing_specs = existing if isinstance(existing, list) else [existing]
+                        if len(existing_specs) == 1:
+                            prev_spec = existing_specs[0]
+                            same_eng = "engine" not in value or (
+                                value.get("engine") in SCHEMA_ENGINES
+                                and canonical_engine(value["engine"]) == canonical_engine(prev_spec["engine"])
+                            )
+                            if (
+                                same_eng
+                                and not any(k in value for k in ("code", "script", "script_path", "calls"))
+                                and set(value) <= {"engine", "output", "kind", "png_size", "requires"}
+                            ):
+                                out_ok = True
+                                for k, v in value.items():
+                                    if k == "engine":
+                                        continue
+                                    if k == "output" and isinstance(v, dict) and isinstance(prev_spec.get("output"), dict):
+                                        if not all(prev_spec["output"].get(sk) == sv for sk, sv in v.items()):
+                                            out_ok = False
+                                    elif prev_spec.get(k) != v:
+                                        out_ok = False
+                                if out_ok:
+                                    continue
+                            if "engine" not in value and any(
+                                k in value for k in ("code", "script", "script_path", "calls", "output")
+                            ):
+                                value = {"engine": prev_spec["engine"], **value}
+                            if (
+                                isinstance(prev_spec.get("output"), str)
+                                and isinstance(value.get("output"), dict)
+                                and "file" not in value["output"]
+                                and prev_spec["output"] not in value["output"].values()
+                            ):
+                                has_unslotted_ref = any(
+                                    oname != name
+                                    and oname not in products
+                                    and isinstance(odef, dict)
+                                    and (name, None) in references(odef)
+                                    for oname, odef in self.definitions.items()
+                                )
+                                if has_unslotted_ref:
+                                    value = dict(
+                                        value,
+                                        output={"file": prev_spec["output"], **value["output"]},
+                                    )
+                    raw_choices = value if isinstance(value, list) else [value]
+                    if not raw_choices:
                         raise ValueError("a goal needs at least one producer")
-                    for spec in choices:
+                    norm_choices: list[Any] = []
+                    for spec in raw_choices:
+                        if isinstance(spec, dict):
+                            spec = dict(spec)
+                            for tk in ("code", "script"):
+                                if isinstance(spec.get(tk), str):
+                                    spec[tk] = normalize_pipe_quotes(spec[tk])
                         validate(spec)
+                        norm_choices.append(spec)
+                    value = norm_choices if isinstance(value, list) else norm_choices[0]
                 elif isinstance(value, dict):
                     if (
                         set(value) != {"path", "kind"}
@@ -369,9 +494,51 @@ class ProductPlan:
                         raise ValueError("a typed input requires path and kind")
                 elif not isinstance(value, str) or not value:
                     raise ValueError("an input requires a file path")
+                if table is self.inputs and name not in products and name in self.definitions:
+                    val_p = value["path"] if isinstance(value, dict) else value
+                    existing_def = self.definitions[name]
+                    if (
+                        isinstance(existing_def, dict)
+                        and not Path(val_p).is_absolute()
+                        and not Path(val_p).is_file()
+                        and val_p in output_files(existing_def).values()
+                    ):
+                        continue
                 table[name] = value
         if self.definitions.keys() & self.inputs.keys():
             raise ValueError("an input and a producer cannot have the same name")
+
+        if products:
+            file_to_ref: dict[str, tuple[str, str] | None] = {}
+            for gname, gval in self.definitions.items():
+                if not isinstance(gval, dict) or "output" not in gval:
+                    continue
+                raw_out = gval["output"]
+                entries = (
+                    [(raw_out, f"${{{gname}}}")]
+                    if isinstance(raw_out, str)
+                    else [(fn, f"${{{gname}:{slot}}}") for slot, fn in raw_out.items()]
+                )
+                for fn, ref_tok in entries:
+                    prev = file_to_ref.get(fn, (gname, ref_tok))
+                    file_to_ref[fn] = (gname, ref_tok) if prev is not None and prev[0] == gname else None
+            for pname in products:
+                pspec = self.definitions.get(pname)
+                if not isinstance(pspec, dict) or not isinstance(pspec.get("code"), str):
+                    continue
+
+                def _rewrite_raw_load(m: re.Match[str], _cur: str = pname) -> str:
+                    fn = m.group(3)
+                    mapped = file_to_ref.get(fn)
+                    if mapped is not None and mapped[0] != _cur and not Path(fn).is_file():
+                        return f'{m.group(1)}{m.group(2)}"{mapped[1]}"'
+                    return m.group(0)
+
+                new_code = _RAW_FILE_LOAD.sub(_rewrite_raw_load, pspec["code"])
+                if new_code != pspec["code"]:
+                    updated = dict(pspec, code=new_code)
+                    validate(updated)
+                    self.definitions[pname] = updated
 
     def _plan_cache_key(self, goals: list[str]) -> str:
         inputs_state = [
@@ -428,7 +595,9 @@ class ProductPlan:
             check_kind(name, source.get("kind") if isinstance(source, dict) else None, required)
             if spec is not None and dependency:
                 slots = output_files(spec)
-                if (slot is not None and slot not in slots) or (slot is None and len(slots) > 1):
+                if (slot is not None and slot not in slots) or (
+                    slot is None and len(slots) > 1 and "file" not in slots
+                ):
                     raise ValueError(f"select an output of {name} from {list(slots)}")
             elif name in self.inputs and slot not in (None, "file"):
                 raise ValueError(f"input {name} has one slot named file")
@@ -542,8 +711,8 @@ class ProductPlan:
         if slot is None and "text" in result:
             return result["text"]
         files = result.get("files", {})
-        if slot is None and len(files) == 1:
-            return next(iter(files.values()))
+        if slot is None and (len(files) == 1 or "file" in files):
+            return files["file"] if "file" in files else next(iter(files.values()))
         if slot not in files:
             raise ValueError(f"select an output of {name} from {list(files)}")
         return files[slot]

@@ -146,9 +146,9 @@ def dependency_fingerprint(result: dict[str, Any], slot: str | None, kind: str |
     if slot is None and "text" in result:
         return {"mode": "text", "text": result["text"], "kind": kind}
     sha_map = result.get("sha256", {})
-    if slot is None and len(sha_map) == 1:
-        only_slot, sha = next(iter(sha_map.items()))
-        return {"mode": "file", "slot": only_slot, "sha256": sha, "kind": kind}
+    if slot is None and (len(sha_map) == 1 or "file" in sha_map):
+        only_slot = "file" if "file" in sha_map else next(iter(sha_map))
+        return {"mode": "file", "slot": only_slot, "sha256": sha_map[only_slot], "kind": kind}
     return {"mode": "file", "slot": slot, "sha256": sha_map.get(slot or ""), "kind": kind}
 
 

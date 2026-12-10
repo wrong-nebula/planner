@@ -15,7 +15,7 @@ from typing import Any, Callable
 from .cache import ArtifactCache, PlanCache
 from .cards import cards_catalog
 from .client import Client, EngineObserveFn, WorkerPool
-from .dag import EXAMPLE, GRAPH_FIELDS, USAGE, ProductPlan
+from .dag import EXAMPLE, GRAPH_FIELDS, USAGE, ProductPlan, normalize_pipe_quotes
 from .engines import ENGINES, SCHEMA_ENGINES, canonical_engine
 from .recipes import DEPENDENCIES, SOURCE_FIELDS, TOOLS, Request, Stack, VerifiedStack, schema
 
@@ -130,9 +130,10 @@ class Operations(Stack):
         options = dict(arguments)
         if method == "achieve" and "catalog" in options:
             target = options.pop("catalog")
-            if options:
-                raise ValueError('Use {"catalog":"planner"} for planner examples or {"catalog":"sculta"} for native tools.')
-            return self._catalog_for(target)
+            if "goals" not in options:
+                if options:
+                    raise ValueError('Use {"catalog":"planner"} for planner examples or {"catalog":"sculta"} for native tools.')
+                return self._catalog_for(target)
 
         if "revision" in options:
             expected = options.pop("revision")
@@ -152,6 +153,8 @@ class Operations(Stack):
             text = options.pop(field)
             if not isinstance(text, str) or not text.strip():
                 raise ValueError(f"expected nonempty {field} source")
+            if field in ("geometry", "motion", "world_source"):
+                text = normalize_pipe_quotes(text)
             if sources.get(field) != text:
                 sources[field] = text
                 for key in invalidate:
@@ -261,7 +264,10 @@ def serve_tools(tools: list[dict[str, Any]], actions: dict[str, Callable[..., An
                         "content": [{"type": "text", "text": json.dumps(value, separators=(",", ":"))}]
                     }
                 except (KeyError, ValueError, TypeError, OSError) as e:
-                    result = {"content": [{"type": "text", "text": str(e)}], "isError": True}
+                    result = {
+                        "content": [{"type": "text", "text": f"ERROR (revision unchanged — fix and re-call achieve): {e}"}],
+                        "isError": True,
+                    }
             else:
                 raise LookupError(method)
             body["result"] = result

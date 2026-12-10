@@ -348,6 +348,87 @@ class DagUnitTest(unittest.TestCase):
                     },
                 },
             )
+        with self.assertRaisesRegex(ValueError, r'pipe into mat\(\) instead'):
+            self.ops.execute_request(
+                "achieve",
+                {
+                    "goals": ["s"],
+                    "products": {
+                        "s": {
+                            "engine": "sculta",
+                            "code": 'base = box(1,1,1)\nbase.material = "grey"',
+                            "output": "s.glb",
+                        }
+                    },
+                },
+            )
+
+        # Unchanged same-engine stub `{"engine": "sculta"}` on Turn 2+ preserves prior definition & 0ms CAS hit,
+        # whereas an undefined or engine-mismatched stub still fails validation.
+        with self.assertRaisesRegex(ValueError, r"provide either native code or native calls"):
+            self.ops.execute_request(
+                "achieve",
+                {"goals": ["never_defined"], "products": {"never_defined": {"engine": "sculta"}}},
+            )
+        r_stub_init = self.ops.execute_request(
+            "achieve",
+            {
+                "goals": ["keep_me", "edit_me"],
+                "products": {
+                    "keep_me": {"engine": "sculta", "code": "a = box(1,1,1)", "output": "keep.glb"},
+                    "edit_me": {"engine": "sculta", "code": 'b = load("${keep_me}")', "output": "edit.glb"},
+                },
+            },
+        )
+        self.assertEqual(r_stub_init["ran"], ["keep_me", "edit_me"])
+        r_stub_t2 = self.ops.execute_request(
+            "achieve",
+            {
+                "goals": ["keep_me", "edit_me"],
+                "receipt": "changed",
+                "products": {
+                    "keep_me": {"engine": "sculta"},
+                    "edit_me": {
+                        "engine": "sculta",
+                        "code": "b = load('${keep_me}') | mat('steel') # caller's single quotes",
+                        "output": "edit.glb",
+                    },
+                },
+            },
+        )
+        self.assertEqual(r_stub_t2["ran"], ["edit_me"])
+        # Turn 3: redundant `inputs` repeating a cached producer output + raw output filename `load('keep.glb')` auto-resolve cleanly
+        r_stub_t3 = self.ops.execute_request(
+            "achieve",
+            {
+                "goals": ["edit_me"],
+                "receipt": "changed",
+                "inputs": {"keep_me": "keep.glb"},
+                "products": {
+                    "edit_me": {
+                        "code": "b = load('keep.glb') | mat('copper')",
+                        "output": "edit.glb",
+                    },
+                },
+            },
+        )
+        self.assertEqual(r_stub_t3["ran"], ["edit_me"])
+        # Turn 4: upgrading `keep_me` from single string output to multi-slot dict preserves default `file` slot & downstream early-cutoff!
+        r_stub_t4 = self.ops.execute_request(
+            "achieve",
+            {
+                "goals": ["keep_me", "edit_me"],
+                "receipt": "changed",
+                "products": {
+                    "keep_me": {
+                        "engine": "sculta",
+                        "code": "a = box(1,1,1)",
+                        "output": {"step": "keep.step", "svg": "keep.svg"},
+                    }
+                },
+            },
+        )
+        self.assertEqual(r_stub_t4["ran"], ["keep_me"])  # `edit_me` hits 0ms early cutoff!
 
     def test_layer2_dual_harness_jit_router_and_sliding_cooldown(self) -> None:
         sys.path.insert(0, str(ROOT / "plugin" / "hooks"))
@@ -401,6 +482,19 @@ class DagUnitTest(unittest.TestCase):
         msg2 = t2["injectSteps"][0]["systemMessage"]["systemMessage"]
         self.assertIn("receipt", msg2)
         self.assertNotIn("Sculta card", msg2)  # suppressed by K=4 cooldown
+        self.assertNotIn("Put EVERY stage under `products`", msg2)  # excluded even across cooldown
+
+        # 4b. Consecutive incremental edit on Turn 3 still fires `planner-incremental-revision` and still excludes generic multistage
+        t3 = jit_router.route_payload(
+            {
+                "conversationId": "conv-1",
+                "invocationNum": 0,
+                "lastUserInput": "Widen the faceplate knob hole radius from 22 to 34 and rebuild the 2D .svg, extruded 3D .glb, and studio .png",
+            }
+        )
+        msg3 = t3["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("receipt", msg3)
+        self.assertNotIn("Put EVERY stage under `products`", msg3)
 
         # 5. Claude Code `UserPromptSubmit` dialect outputs `hookSpecificOutput.additionalContext`
         cc = jit_router.route_payload(

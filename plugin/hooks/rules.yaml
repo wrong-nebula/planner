@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.3.0",
+  "schema_version": "1.3.2",
   "scope": "asset-authoring",
   "cooldown_turns": 4,
   "max_rules": 2,
@@ -42,7 +42,8 @@
       "min_keyword_hits": 2,
       "weight": 6,
       "excludes": ["planner-route-multistage"],
-      "reminder": "REQUIRED (articulated mechanism with ORM maps + UCX_* hulls + animation + verified previews): Call `achieve`'s built-in rigid recipe (`bind_clip` preserves PBR maps & hulls; omit `products` and NEVER use shell Python). Exact template:\n`{\"goals\":[\"animated\",\"preview\"],\"geometry\":\"base = box(...) | mat(...)\\narm = box(...) | mat(...)\",\"motion\":\"rig = assembly | rig_from_parts(root=\\\"base\\\",name=\\\"hinge\\\") | joint(\\\"pin\\\",parent=\\\"base\\\",child=\\\"arm\\\",type=\\\"hinge\\\",anchor=(-0.06,0,0.05),axis=(0,-1,0))\\nclip = rig | animate(name=\\\"open\\\",duration=1,fps=24,loop=false) | actuate(\\\"pin\\\",from=0,to=90)\",\"frames\":[0,24]}`\n(Omit `azimuth` unless requested; to orbit on a later turn: `{\"revision\":1,\"goals\":[\"preview\"],\"azimuth\":60,\"frames\":[0,24]}`)."
+      "suppress_cards": true,
+      "reminder": "REQUIRED (articulated mechanism with ORM maps + UCX_* hulls + animation + verified previews): Call `achieve`'s built-in rigid recipe (`bind_clip` preserves PBR maps & hulls; ONLY pass `goals`, `geometry`, `motion`, `frames` — omit `products`, `inputs`, `catalog`, `plan_only`, and NEVER use shell Python). Exact template:\n`{\"goals\":[\"animated\",\"preview\"],\"geometry\":\"base = box(...) | mat(...)\\narm = box(...) | mat(...)\",\"motion\":\"rig = assembly | rig_from_parts(root=\\\"base\\\",name=\\\"hinge\\\") | joint(\\\"pin\\\",parent=\\\"base\\\",child=\\\"arm\\\",type=\\\"hinge\\\",anchor=(-0.06,0,0.05),axis=(0,-1,0))\\nclip = rig | animate(name=\\\"open\\\",duration=1,fps=24,loop=false) | actuate(\\\"pin\\\",from=0,to=90)\",\"frames\":[0,24]}`\n(Omit `azimuth` unless requested; to orbit on a later turn: `{\"revision\":1,\"receipt\":\"changed\",\"goals\":[\"preview\"],\"azimuth\":60,\"frames\":[0,24]}`)."
     },
     {
       "id": "planner-clipen-to-sculta",
@@ -75,7 +76,7 @@
       "min_keyword_hits": 2,
       "weight": 5,
       "excludes": ["planner-route-multistage"],
-      "reminder": "REQUIRED (CAD -> Hullyeah mesh conditioning/hulls -> Sculta `load_scene` clean re-import -> Jolteon): Use `load_scene(\"${conditioned}\")` in Sculta (auto-preserves separate named parts like `base`/`post` and strips `UCX_*` collision hulls):\n`{\"goals\":[\"reimported\",\"render\"],\"products\":{\"raw\":{\"engine\":\"sculta\",\"code\":\"base = box(...)\\npost = cyl(...)\",\"output\":\"raw.glb\"},\"cond\":{\"engine\":\"hullyeah\",\"code\":\"asset = load(\\\"${raw}\\\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | decompose(per_part=true,max_hulls=3)\",\"output\":\"cond.glb\"},\"reimported\":{\"engine\":\"sculta\",\"code\":\"load_scene(\\\"${cond}\\\")\",\"output\":\"clean.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${reimported}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"r.png\",\"png_size\":[256,256]}}}`"
+      "reminder": "REQUIRED (CAD -> Hullyeah mesh conditioning/hulls -> Sculta `load_scene` clean re-import -> Jolteon): Call `achieve` using `load_scene(\"${cond}\")` in Sculta (preserves separate named parts like `base`/`post` and strips `UCX_*` collision hulls; pipe materials via `| mat(...)`, NEVER `part.material=...`):\n`{\"goals\":[\"reimported\",\"render\"],\"products\":{\"raw\":{\"engine\":\"sculta\",\"code\":\"base = box(1.0,0.8,0.2)\\npost = cyl(0.12,0.5,at=(0.2,0,0.35))\",\"output\":\"raw.glb\"},\"cond\":{\"engine\":\"hullyeah\",\"code\":\"asset = load(\\\"${raw}\\\") | weld(preserve_parts=true) | fix_normals() | uv_pack() | decompose(per_part=true,max_hulls=3)\",\"output\":\"cond.glb\"},\"reimported\":{\"engine\":\"sculta\",\"code\":\"load_scene(\\\"${cond}\\\")\",\"output\":\"clean.glb\"},\"render\":{\"engine\":\"jolteon\",\"code\":\"import(\\\"${reimported}\\\")\\ncamera(fov=36) | frame(fill=0.62,az=32,el=25)\\nenv(\\\"studio_3point\\\")\\nrender(engine=\\\"fast\\\",res=(256,256),tone=\\\"agx\\\")\",\"output\":\"r.png\",\"png_size\":[256,256]}}}`"
     },
     {
       "id": "planner-typed-alternatives",
@@ -93,11 +94,11 @@
         "without rebuilding", "frames", "tweak", "update the"
       ],
       "requires_prior_turn": true,
-      "cooldown_turns": 3,
+      "cooldown_turns": 1,
       "min_keyword_hits": 1,
       "weight": 9,
       "excludes": ["planner-route-multistage"],
-      "reminder": "REQUIRED (incremental `achieve` revision): Session state & SHA-256 CAS persist! Send ONLY the modified/added product(s) in `products`, keep/update the `goals` array, and pass `\"revision\": <last_revision>` + `\"receipt\": \"changed\"` so unchanged upstream engines hit 0 ms cache (or for the rigid recipe: `{\"revision\":<last>,\"goals\":[\"preview\"],\"azimuth\":<deg>,\"frames\":[...]}`)."
+      "reminder": "REQUIRED (incremental `achieve` revision): Call the `achieve` tool directly (do not paste JSON in prose). Session state & SHA-256 CAS persist — omit unchanged products from `products` (send ONLY modified or newly added product keys), list requested deliverables in `goals`, and pass `\"revision\": <last_revision>` + `\"receipt\": \"changed\"` (or for the rigid recipe: `{\"revision\":<last>,\"receipt\":\"changed\",\"goals\":[\"preview\"],\"azimuth\":<deg>,\"frames\":[...]}`)."
     }
   ],
   "cards": {
@@ -111,7 +112,7 @@
         "bracket", "flange", "pavilion", "shelter", "hinge", "faceplate", "enclosure", "turret",
         "load_scene", "load_solid", "wall thickness"
       ],
-      "text": "Sculta card (Z-up m): `part = box(x,y,z,at=(cx,cy,cz)) | bevel(all,r) | shell(t) | cut(cyl(r,h))`; multi-slot `\"output\":{\"step\":\"a.step\",\"svg\":\"a.svg\"}`; imports: `load(\"${g}\")`, `load_scene(\"${g}\")`, `load_solid(\"${g}\")`, or `\"code\":\"${g:sculta}\"`."
+      "text": "Sculta card (Z-up m): `part = box(x,y,z,at=(cx,cy,cz)) | bevel(all,r) | shell(t) | cut(cyl(r,h)) | mat(\"steel\",color=(0.6,0.7,0.8),metallic=0.8,roughness=0.3)` (never `part.material=...`); multi-slot `\"output\":{\"step\":\"a.step\",\"svg\":\"a.svg\"}`; imports: `load(\"${g}\")`, `load_scene(\"${g}\")`, `load_solid(\"${g}\")`, or `\"code\":\"${g:sculta}\"`."
     },
     "hullyeah": {
       "triggers": [
