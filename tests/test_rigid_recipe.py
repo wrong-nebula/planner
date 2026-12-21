@@ -26,6 +26,15 @@ def _has_rigid_engines() -> bool:
         return False
 
 
+def _has_sculta_and_hullyeah() -> bool:
+    try:
+        for eng in ("sculta", "hullyeah"):
+            _discover_binary(eng)
+        return True
+    except ValueError:
+        return False
+
+
 class RigidGatewayTest(unittest.TestCase):
     def connect(self, *mode: str) -> Client:
         tmp = tempfile.TemporaryDirectory()
@@ -41,6 +50,70 @@ class RigidGatewayTest(unittest.TestCase):
                 client = self.connect(*mode)
                 tools = client.request("tools/list", {})["tools"]
                 self.assertEqual([tool["name"] for tool in tools], expected)
+
+    @unittest.skipUnless(_has_sculta_and_hullyeah(), "requires sculta-mcp and hullyeah-mcp binaries")
+    def test_live_sculta_to_hullyeah_multipart_quad_pbr_and_cube_sphere_dag(self) -> None:
+        client = self.connect()
+        products = {
+            "cad": {
+                "engine": "sculta",
+                "code": (FIXTURES / "hinge.sculta").read_text(),
+                "output": "cad.glb",
+            },
+            "conditioned": {
+                "engine": "hullyeah",
+                "code": (
+                    'asset = load("${cad}", preserve_parts=true) '
+                    "| weld(preserve_parts=true) | fix_normals() "
+                    "| quadrify(retopo=true, all_quads=true) | uv_pack() "
+                    "| bake_maps(res=64) | decompose(per_part=true, max_hulls=6)"
+                ),
+                "output": "conditioned.glb",
+            },
+            "sn_cad": {
+                "engine": "sculta",
+                "code": "part = sphere(1.5) | add(cyl(0.55, 2.2, at=(0,0,1.2)))",
+                "output": "sn_cad.glb",
+            },
+            "sn_quad": {
+                "engine": "hullyeah",
+                "code": 'asset = load("${sn_cad}") | quadrify(retopo=true, all_quads=true) | uv_pack()',
+                "output": "sn_quad.glb",
+            },
+        }
+        res = json.loads(client.call("achieve", goals=["conditioned", "sn_quad"], products=products))
+        self.assertCountEqual(res["ran"], ["cad", "conditioned", "sn_cad", "sn_quad"])
+
+        def prim_quad_count(prim: dict) -> int:
+            ext = prim.get("extras", {})
+            return sum(run[1] for run in ext.get("quad_tris", [])) + len(ext.get("quad_pairs", []))
+
+        cond_path = Path(res["products"]["conditioned"]["files"]["file"])
+        doc, _ = read_glb(cond_path)
+        self.assertEqual(len(doc["images"]), 3)
+        root_nodes = [doc["nodes"][i] for i in doc["scenes"][0]["nodes"]]
+        visual_nodes = [n for n in root_nodes if not n["name"].startswith("UCX_")]
+        hull_names = [n["name"] for n in root_nodes if n["name"].startswith("UCX_")]
+        self.assertEqual({n["name"] for n in visual_nodes}, {"base", "arm"})
+        for node in visual_nodes:
+            self.assertTrue(
+                any(hn.startswith(f"UCX_{node['name']}") for hn in hull_names),
+                f"expected per-part UCX hull node for {node['name']!r}, got {hull_names}",
+            )
+            prims = doc["meshes"][node["mesh"]]["primitives"]
+            for prim in prims:
+                n_quads = prim_quad_count(prim)
+                idx_cnt = doc["accessors"][prim["indices"]]["count"]
+                self.assertGreater(n_quads, 0, f"expected quad_tris/quad_pairs on part {node['name']!r}")
+                self.assertEqual(n_quads * 6, idx_cnt, "expected 100% pure-quad index count")
+
+        sn_path = Path(res["products"]["sn_quad"]["files"]["file"])
+        sn_doc, _ = read_glb(sn_path)
+        sn_prim = sn_doc["meshes"][0]["primitives"][0]
+        self.assertIn("TEXCOORD_0", sn_prim["attributes"])
+        sn_quads = prim_quad_count(sn_prim)
+        self.assertGreater(sn_quads, 0)
+        self.assertEqual(sn_quads * 6, sn_doc["accessors"][sn_prim["indices"]]["count"])
 
     @unittest.skipUnless(_has_rigid_engines(), "requires native rigid-stack engine MCP binaries")
     def test_recover_condition_then_reuse_verified_asset(self) -> None:
@@ -177,6 +250,30 @@ class ConditionTest(unittest.TestCase):
             motion='rig = assembly | rig_from_parts(root="asset",name="single")\nclip = rig | animate(name="spin",duration=1,fps=4) | turntable()\n',
         )
         self.assertEqual(result["revision"], 1)
+
+    def test_quad_retopo_condition_preserves_parts_quads_and_baked_pbr(self) -> None:
+        quad_cond = (
+            "| weld(preserve_parts=true) | fix_normals() "
+            "| quadrify(retopo=true,all_quads=true) | uv_pack() "
+            "| bake_maps(res=64) | decompose(per_part=true,max_hulls=6)"
+        )
+        result = self.run_scene(**self.source, condition=quad_cond, frames=[0, 24])
+        self.assertEqual(result["revision"], 1)
+        self.assertEqual(result["verified"]["maps_preserved"], 3)
+        self.assertTrue(all(result["verified"]["attached_hulls"].values()))
+        files = json.loads(self.client.call("inspect", stage="files"))
+        doc, _ = read_glb(Path(files["directory"]) / result["animated"])
+        root_nodes = [doc["nodes"][i] for i in doc["scenes"][0]["nodes"]]
+        self.assertEqual({n["name"] for n in root_nodes}, {"base", "arm"})
+        for node in root_nodes:
+            prims = doc["meshes"][node["mesh"]]["primitives"]
+            self.assertTrue(
+                any(
+                    "quad_tris" in p.get("extras", {}) or "quad_pairs" in p.get("extras", {})
+                    for p in prims
+                ),
+                f"expected pure-quad topology extras on conditioned part {node['name']!r}",
+            )
 
 
 if __name__ == "__main__":
